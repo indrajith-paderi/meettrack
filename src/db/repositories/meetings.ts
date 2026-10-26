@@ -1,0 +1,190 @@
+import { getDb, newId, nowIso } from '../client';
+import { Attendee, Meeting, MeetingMode, MeetingStatus } from '../../models/types';
+import { getEntityTags, getEntityTagsBatch, setEntityTags } from './tags';
+
+const ENTITY = 'meeting';
+
+export type MeetingInput = Partial<
+  Omit<Meeting, 'id' | 'createdAt' | 'updatedAt' | 'tags' | 'attendees'>
+> & {
+  tags?: string[];
+  attendees?: Attendee[];
+};
+
+export async function listMeetings(opts?: {
+  status?: MeetingStatus;
+  eventId?: string;
+  contactId?: string;
+  search?: string;
+}): Promise<Meeting[]> {
+  const db = await getDb();
+  const clauses: string[] = [];
+  const params: any[] = [];
+  if (opts?.status) {
+    clauses.push('status = ?');
+    params.push(opts.status);
+  }
+  if (opts?.eventId) {
+    clauses.push('event_id = ?');
+    params.push(opts.eventId);
+  }
+  if (opts?.contactId) {
+    clauses.push('contact_id = ?');
+    params.push(opts.contactId);
+  }
+  if (opts?.search) {
+    clauses.push('(title LIKE ? OR place LIKE ?)');
+    params.push(`%${opts.search}%`, `%${opts.search}%`);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const rows = await db.getAllAsync<any>(
+    `SELECT * FROM meetings ${where} ORDER BY datetime DESC`,
+    ...params,
+  );
+  const tagMap = await getEntityTagsBatch(ENTITY, rows.map((r) => r.id));
+  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? []));
+}
+
+export async function getMeeting(id: string): Promise<Meeting | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<any>('SELECT * FROM meetings WHERE id = ?', id);
+  if (!row) return null;
+  const tags = await getEntityTags(ENTITY, id);
+  return rowToMeeting(row, tags);
+}
+
+export async function getMeetingChain(id: string): Promise<Meeting[]> {
+  // Walks backward through parentMeetingId to build the full chain, oldest first.
+  const chain: Meeting[] = [];
+  let current = await getMeeting(id);
+  while (current) {
+    chain.unshift(current);
+    if (!current.parentMeetingId) break;
+    current = await getMeeting(current.parentMeetingId);
+  }
+  return chain;
+}
+
+export async function getUpcomingMeetings(limit = 50): Promise<Meeting[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<any>(
+    `SELECT * FROM meetings WHERE status = 'scheduled' AND datetime >= ? ORDER BY datetime ASC LIMIT ?`,
+    nowIso(),
+    limit,
+  );
+  const tagMap = await getEntityTagsBatch(ENTITY, rows.map((r) => r.id));
+  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? []));
+}
+
+export async function createMeeting(input: MeetingInput): Promise<Meeting> {
+  const db = await getDb();
+  const id = newId();
+  const now = nowIso();
+  await db.runAsync(
+    `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, reminder_minutes_before, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    input.title ?? null,
+    input.eventId ?? null,
+    input.contactId ?? null,
+    input.datetime ?? null,
+    input.place ?? null,
+    (input.mode as MeetingMode) ?? null,
+    input.status ?? 'scheduled',
+    input.parentMeetingId ?? null,
+    JSON.stringify(input.attendees ?? []),
+    input.reminderMinutesBefore ?? null,
+    now,
+    now,
+  );
+  if (input.tags?.length) await setEntityTags(ENTITY, id, input.tags);
+  return (await getMeeting(id))!;
+}
+
+export async function updateMeeting(id: string, input: MeetingInput): Promise<Meeting | null> {
+  const db = await getDb();
+  const existing = await getMeeting(id);
+  if (!existing) return null;
+  const merged = { ...existing, ...input };
+  await db.runAsync(
+    `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, reminder_minutes_before=?, updated_at=? WHERE id=?`,
+    merged.title ?? null,
+    merged.eventId ?? null,
+    merged.contactId ?? null,
+    merged.datetime ?? null,
+    merged.place ?? null,
+    merged.mode ?? null,
+    merged.status ?? 'scheduled',
+    merged.parentMeetingId ?? null,
+    JSON.stringify(input.attendees ?? merged.attendees ?? []),
+    merged.reminderMinutesBefore ?? null,
+    nowIso(),
+    id,
+  );
+  if (input.tags) await setEntityTags(ENTITY, id, input.tags);
+  return getMeeting(id);
+}
+
+export async function setMeetingNotificationId(id: string, notificationId: string | null) {
+  const db = await getDb();
+  await db.runAsync('UPDATE meetings SET notification_id = ? WHERE id = ?', notificationId, id);
+}
+
+/** Closes a meeting, optionally creating a follow-up/rescheduled child meeting chained to it. */
+export async function closeMeeting(
+  id: string,
+  outcome: 'closed' | 'rescheduled' | 'followup',
+  nextMeeting?: Partial<MeetingInput>,
+): Promise<{ meeting: Meeting; next: Meeting | null }> {
+  const meeting = await updateMeeting(id, { status: outcome });
+  if (!meeting) throw new Error('Meeting not found');
+  let next: Meeting | null = null;
+  if (nextMeeting && (outcome === 'rescheduled' || outcome === 'followup')) {
+    next = await createMeeting({
+      ...nextMeeting,
+      title: nextMeeting.title ?? meeting.title,
+      eventId: nextMeeting.eventId ?? meeting.eventId,
+      contactId: nextMeeting.contactId ?? meeting.contactId,
+      place: nextMeeting.place ?? meeting.place,
+      mode: nextMeeting.mode ?? meeting.mode,
+      attendees: nextMeeting.attendees ?? meeting.attendees,
+      tags: nextMeeting.tags ?? meeting.tags,
+      parentMeetingId: meeting.id,
+      status: 'scheduled',
+    });
+  }
+  return { meeting, next };
+}
+
+export async function deleteMeeting(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM meetings WHERE id = ?', id);
+  await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
+  await db.runAsync('DELETE FROM meeting_notes WHERE meeting_id = ?', id);
+}
+
+function rowToMeeting(row: any, tags: string[]): Meeting {
+  let attendees: Attendee[] = [];
+  try {
+    attendees = row.attendees_json ? JSON.parse(row.attendees_json) : [];
+  } catch {
+    attendees = [];
+  }
+  return {
+    id: row.id,
+    title: row.title,
+    eventId: row.event_id,
+    contactId: row.contact_id,
+    datetime: row.datetime,
+    place: row.place,
+    mode: row.mode,
+    status: row.status,
+    parentMeetingId: row.parent_meeting_id,
+    attendees,
+    tags,
+    reminderMinutesBefore: row.reminder_minutes_before,
+    notificationId: row.notification_id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
