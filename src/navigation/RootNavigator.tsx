@@ -1,0 +1,48 @@
+import React from 'react';
+import { View, ActivityIndicator } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { RootStackParamList } from './types';
+import { useApp } from '../context/AppContext';
+import WelcomeScreen from '../screens/WelcomeScreen';
+import MainTabs from './MainTabs';
+import ContactFormScreen from '../screens/ContactFormScreen';
+import ContactDetailScreen from '../screens/ContactDetailScreen';
+import EventFormScreen from '../screens/EventFormScreen';
+import EventDetailScreen from '../screens/EventDetailScreen';
+import MeetingFormScreen from '../screens/MeetingFormScreen';
+import MeetingDetailScreen from '../screens/MeetingDetailScreen';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export default function RootNavigator() {
+  const { profile, loading } = useApp();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7F8FC' }}>
+        <ActivityIndicator size="large" color="#2F5DE3" />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {!profile ? (
+          <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        ) : (
+          <>
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen name="ContactForm" component={ContactFormScreen} />
+            <Stack.Screen name="ContactDetail" component={ContactDetailScreen} />
+            <Stack.Screen name="EventForm" component={EventFormScreen} />
+            <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+            <Stack.Screen name="MeetingForm" component={MeetingFormScreen} />
+            <Stack.Screen name="MeetingDetail" component={MeetingDetailScreen} />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
