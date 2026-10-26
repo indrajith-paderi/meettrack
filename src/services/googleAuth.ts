@@ -7,7 +7,7 @@ WebBrowser.maybeCompleteAuthSession();
 // Set this to the Android OAuth client id you create in Google Cloud Console
 // (type: Android, package name com.indrajith.meettrack, with your release/debug SHA-1).
 // See /docs/GOOGLE_DRIVE_SETUP.md for the exact steps.
-export const GOOGLE_ANDROID_CLIENT_ID = 'REPLACE_WITH_YOUR_ANDROID_OAUTH_CLIENT_ID.apps.googleusercontent.com';
+export const GOOGLE_ANDROID_CLIENT_ID = '802165622059-an71p7q5u1smin0vvv303e6sr2mrf336.apps.googleusercontent.com';
 
 const SCOPES = [
   'https://www.googleapis.com/auth/drive.appdata',
