@@ -1,4 +1,4 @@
-import { APP_NAME, DEVELOPER_EMAIL, DEVELOPER_NAME } from '../constants/app';
+import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
 
 export interface LegalSection {
   heading: string;
@@ -30,7 +30,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Contact',
-    body: `Questions about this policy can be sent to ${DEVELOPER_NAME} at ${DEVELOPER_EMAIL}.`,
+    body: `Questions about this policy can be sent to the developer, ${DEVELOPER_NAME}, through the store listing this app was installed from.`,
   },
 ];
 
@@ -55,6 +55,6 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Contact',
-    body: `For questions about these terms, contact ${DEVELOPER_NAME} at ${DEVELOPER_EMAIL}.`,
+    body: `For questions about these terms, contact the developer, ${DEVELOPER_NAME}, through the store listing this app was installed from.`,
   },
 ];

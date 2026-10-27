@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Alert, Linking } from 'react-native';
+import AppHeader from '../components/AppHeader';
+import { View, StyleSheet, Image, Alert, Linking } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Appbar,
   TextInput,
@@ -23,17 +26,19 @@ import { saveProfile } from '../db/repositories/profile';
 import { backupToGoogleDrive } from '../services/backup';
 import { isGoogleSignedIn, signOutGoogle } from '../services/googleAuth';
 import { moderateScale } from '../utils/responsive';
-import { APP_NAME, DEVELOPER_EMAIL, DEVELOPER_NAME } from '../constants/app';
+import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
 import { RootStackParamList } from '../navigation/types';
 
-const AVATAR_SIZE = moderateScale(84);
+const AVATAR_SIZE = moderateScale(92);
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export default function ProfileScreen() {
   const navigation = useNavigation<Nav>();
+  const insets = useSafeAreaInsets();
   const { profile, refreshProfile } = useApp();
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -48,6 +53,7 @@ export default function ProfileScreen() {
     setPhone(profile?.phone ?? '');
     setEmail(profile?.email ?? '');
     setPhotoUri(profile?.photoUri ?? null);
+    if (profile && !profile.name) setEditing(true);
   }, [profile]);
 
   useEffect(() => {
@@ -64,7 +70,16 @@ export default function ProfileScreen() {
   const save = async () => {
     await saveProfile({ name, phone, email, photoUri });
     await refreshProfile();
+    setEditing(false);
     setSnackbar('Profile saved');
+  };
+
+  const cancelEdit = () => {
+    setName(profile?.name ?? '');
+    setPhone(profile?.phone ?? '');
+    setEmail(profile?.email ?? '');
+    setPhotoUri(profile?.photoUri ?? null);
+    setEditing(false);
   };
 
   const backupNow = async () => {
@@ -96,32 +111,83 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.Content title="Profile" />
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.body}>
-        <View style={styles.photoRow}>
+        {!editing ? <Appbar.Action icon="pencil-outline" onPress={() => setEditing(true)} /> : null}
+      </AppHeader>
+      <KeyboardAwareScrollView
+        contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}
+        enableOnAndroid
+        extraScrollHeight={24}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.hero}>
+          <View style={styles.heroBanner} />
           <View style={styles.photoWrap}>
             {photoUri ? (
               <Image source={{ uri: photoUri }} style={styles.photo} />
             ) : (
-              <Avatar.Text size={AVATAR_SIZE} label={(name || '?').charAt(0).toUpperCase()} />
+              <Avatar.Text size={AVATAR_SIZE} label={(name || '?').charAt(0).toUpperCase()} style={styles.avatarFallback} />
             )}
-            <IconButton icon="camera-outline" mode="contained-tonal" size={18} onPress={pickPhoto} style={styles.photoBtn} />
+            {editing ? (
+              <IconButton icon="camera-outline" mode="contained-tonal" size={18} onPress={pickPhoto} style={styles.photoBtn} />
+            ) : null}
           </View>
+          {!editing ? (
+            <>
+              <Text variant="headlineSmall" style={styles.heroName}>{name || 'Add your name'}</Text>
+              {phone || email ? (
+                <Text variant="bodyMedium" style={styles.heroSub}>
+                  {[phone, email].filter(Boolean).join('  ·  ')}
+                </Text>
+              ) : null}
+            </>
+          ) : null}
         </View>
 
-        <Card style={styles.card}>
-          <Card.Content>
-            <Text variant="titleMedium" style={styles.cardTitle}>Your details</Text>
-            <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
-            <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
-            <TextInput mode="outlined" label="Email (for backup)" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.field} />
-            <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
-              Save profile
-            </Button>
-          </Card.Content>
-        </Card>
+        {editing ? (
+          <Card style={styles.card}>
+            <Card.Content>
+              <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
+              <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
+              <TextInput mode="outlined" label="Email (for backup)" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.fieldLast} />
+              <View style={styles.editActions}>
+                <Button mode="outlined" onPress={cancelEdit} style={styles.editActionBtn}>
+                  Cancel
+                </Button>
+                <Button mode="contained" onPress={save} style={styles.editActionBtn} contentStyle={{ height: 44 }}>
+                  Save
+                </Button>
+              </View>
+            </Card.Content>
+          </Card>
+        ) : (
+          <Card style={styles.card}>
+            {phone ? (
+              <List.Item
+                title={phone}
+                description="Phone"
+                left={() => <List.Icon icon="phone-outline" />}
+                onPress={() => Linking.openURL(`tel:${phone}`)}
+              />
+            ) : null}
+            {email ? (
+              <List.Item
+                title={email}
+                description="Email"
+                left={() => <List.Icon icon="email-outline" />}
+                onPress={() => Linking.openURL(`mailto:${email}`)}
+              />
+            ) : null}
+            {!phone && !email ? (
+              <List.Item
+                title="Add a phone number and email"
+                left={() => <List.Icon icon="pencil-outline" />}
+                onPress={() => setEditing(true)}
+              />
+            ) : null}
+          </Card>
+        )}
 
         <Card style={styles.card}>
           <Card.Content>
@@ -151,17 +217,7 @@ export default function ProfileScreen() {
           <Card.Content style={styles.aboutContent}>
             <Text variant="titleMedium" style={styles.appName}>{APP_NAME}</Text>
             <Text variant="bodySmall" style={styles.version}>Version {APP_VERSION}</Text>
-            <Text variant="bodyMedium" style={styles.developedBy}>
-              Developed by {DEVELOPER_NAME}
-            </Text>
-            <Button
-              mode="text"
-              compact
-              onPress={() => Linking.openURL(`mailto:${DEVELOPER_EMAIL}`)}
-              style={styles.contactBtn}
-            >
-              {DEVELOPER_EMAIL}
-            </Button>
+            <Text variant="bodyMedium" style={styles.developedBy}>Developed by {DEVELOPER_NAME}</Text>
           </Card.Content>
           <Divider />
           <List.Item
@@ -180,7 +236,7 @@ export default function ProfileScreen() {
             onPress={() => navigation.navigate('Licenses')}
           />
         </Card>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <Snackbar visible={!!snackbar} onDismiss={() => setSnackbar(null)} duration={2500}>
         {snackbar}
       </Snackbar>
@@ -190,20 +246,34 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
-  body: { padding: 16, paddingBottom: 48 },
-  photoRow: { alignItems: 'center', marginBottom: 20 },
-  photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
-  photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
-  photoBtn: { position: 'absolute', right: -10, bottom: -10, margin: 0, backgroundColor: '#fff' },
-  card: { borderRadius: 12, marginBottom: 16 },
+  body: { paddingHorizontal: 16, paddingTop: 0 },
+  hero: { alignItems: 'center', marginBottom: 16 },
+  heroBanner: {
+    position: 'absolute',
+    top: 0,
+    left: -16,
+    right: -16,
+    height: 96,
+    backgroundColor: '#E1E8FC',
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE, marginTop: 40 },
+  photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, borderWidth: 4, borderColor: '#F7F8FC' },
+  avatarFallback: { borderWidth: 4, borderColor: '#F7F8FC' },
+  photoBtn: { position: 'absolute', right: -6, bottom: -6, margin: 0, backgroundColor: '#fff' },
+  heroName: { marginTop: 14, fontWeight: '700', color: '#1C1E26' },
+  heroSub: { marginTop: 4, color: '#6B7280' },
+  card: { borderRadius: 16, marginBottom: 14 },
   cardTitle: { marginBottom: 12 },
   field: { marginBottom: 12 },
-  save: { marginTop: 4, borderRadius: 12 },
+  fieldLast: { marginBottom: 4 },
+  editActions: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  editActionBtn: { flex: 1, borderRadius: 12 },
   hint: { marginBottom: 10, color: '#9AA3B5' },
   signOutBtn: { alignSelf: 'flex-start', marginTop: -4 },
   aboutContent: { alignItems: 'center', paddingVertical: 8 },
   appName: { fontWeight: '700' },
   version: { color: '#9AA3B5', marginTop: 2 },
   developedBy: { marginTop: 10, color: '#374151' },
-  contactBtn: { marginTop: 2 },
 });
