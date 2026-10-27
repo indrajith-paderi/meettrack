@@ -1,17 +1,38 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Alert } from 'react-native';
-import { Appbar, TextInput, Button, Avatar, IconButton, Text, ActivityIndicator, Snackbar } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Image, Alert, Linking } from 'react-native';
+import {
+  Appbar,
+  TextInput,
+  Button,
+  Avatar,
+  IconButton,
+  Text,
+  ActivityIndicator,
+  Snackbar,
+  Card,
+  List,
+  Divider,
+} from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
+import Constants from 'expo-constants';
 import dayjs from 'dayjs';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
 import { backupToGoogleDrive } from '../services/backup';
 import { isGoogleSignedIn, signOutGoogle } from '../services/googleAuth';
 import { moderateScale } from '../utils/responsive';
+import { APP_NAME, DEVELOPER_EMAIL, DEVELOPER_NAME } from '../constants/app';
+import { RootStackParamList } from '../navigation/types';
 
 const AVATAR_SIZE = moderateScale(84);
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+
+type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export default function ProfileScreen() {
+  const navigation = useNavigation<Nav>();
   const { profile, refreshProfile } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -90,33 +111,75 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
-        <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
-        <TextInput mode="outlined" label="Email (for backup)" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.field} />
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="titleMedium" style={styles.cardTitle}>Your details</Text>
+            <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
+            <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
+            <TextInput mode="outlined" label="Email (for backup)" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.field} />
+            <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
+              Save profile
+            </Button>
+          </Card.Content>
+        </Card>
 
-        <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
-          Save profile
-        </Button>
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="titleMedium" style={styles.cardTitle}>Google Drive backup</Text>
+            <Text variant="bodySmall" style={styles.hint}>
+              {signedIn ? 'Connected to Google Drive.' : 'Not connected yet.'}
+              {lastBackup ? ` Last backup: ${lastBackup}` : ''}
+            </Text>
+            <Button
+              mode="outlined"
+              icon="cloud-upload-outline"
+              onPress={backupNow}
+              disabled={backingUp}
+              style={styles.field}
+            >
+              {backingUp ? <ActivityIndicator /> : 'Backup now'}
+            </Button>
+            {signedIn ? (
+              <Button mode="text" onPress={signOut} compact style={styles.signOutBtn}>
+                Sign out of Google
+              </Button>
+            ) : null}
+          </Card.Content>
+        </Card>
 
-        <Text variant="labelLarge" style={styles.sectionLabel}>Google Drive backup</Text>
-        <Text variant="bodySmall" style={styles.hint}>
-          {signedIn ? 'Connected to Google Drive.' : 'Not connected yet.'}
-          {lastBackup ? ` Last backup: ${lastBackup}` : ''}
-        </Text>
-        <Button
-          mode="outlined"
-          icon="cloud-upload-outline"
-          onPress={backupNow}
-          disabled={backingUp}
-          style={styles.field}
-        >
-          {backingUp ? <ActivityIndicator /> : 'Backup now'}
-        </Button>
-        {signedIn ? (
-          <Button mode="text" onPress={signOut}>
-            Sign out of Google
-          </Button>
-        ) : null}
+        <Card style={styles.card}>
+          <Card.Content style={styles.aboutContent}>
+            <Text variant="titleMedium" style={styles.appName}>{APP_NAME}</Text>
+            <Text variant="bodySmall" style={styles.version}>Version {APP_VERSION}</Text>
+            <Text variant="bodyMedium" style={styles.developedBy}>
+              Developed by {DEVELOPER_NAME}
+            </Text>
+            <Button
+              mode="text"
+              compact
+              onPress={() => Linking.openURL(`mailto:${DEVELOPER_EMAIL}`)}
+              style={styles.contactBtn}
+            >
+              {DEVELOPER_EMAIL}
+            </Button>
+          </Card.Content>
+          <Divider />
+          <List.Item
+            title="Privacy Policy"
+            left={() => <List.Icon icon="shield-check-outline" />}
+            onPress={() => navigation.navigate('LegalDoc', { kind: 'privacy' })}
+          />
+          <List.Item
+            title="Terms & Conditions"
+            left={() => <List.Icon icon="file-document-outline" />}
+            onPress={() => navigation.navigate('LegalDoc', { kind: 'terms' })}
+          />
+          <List.Item
+            title="Open Source Licenses"
+            left={() => <List.Icon icon="code-tags" />}
+            onPress={() => navigation.navigate('Licenses')}
+          />
+        </Card>
       </ScrollView>
       <Snackbar visible={!!snackbar} onDismiss={() => setSnackbar(null)} duration={2500}>
         {snackbar}
@@ -132,8 +195,15 @@ const styles = StyleSheet.create({
   photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
   photoBtn: { position: 'absolute', right: -10, bottom: -10, margin: 0, backgroundColor: '#fff' },
+  card: { borderRadius: 12, marginBottom: 16 },
+  cardTitle: { marginBottom: 12 },
   field: { marginBottom: 12 },
-  save: { marginTop: 8, marginBottom: 24, borderRadius: 12 },
-  sectionLabel: { marginBottom: 6, color: '#6B7280' },
+  save: { marginTop: 4, borderRadius: 12 },
   hint: { marginBottom: 10, color: '#9AA3B5' },
+  signOutBtn: { alignSelf: 'flex-start', marginTop: -4 },
+  aboutContent: { alignItems: 'center', paddingVertical: 8 },
+  appName: { fontWeight: '700' },
+  version: { color: '#9AA3B5', marginTop: 2 },
+  developedBy: { marginTop: 10, color: '#374151' },
+  contactBtn: { marginTop: 2 },
 });

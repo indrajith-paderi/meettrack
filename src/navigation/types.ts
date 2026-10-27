@@ -8,6 +8,8 @@ export type RootStackParamList = {
   MeetingForm: { meetingId?: string; eventId?: string; contactId?: string; parentMeetingId?: string };
   MeetingDetail: { meetingId: string };
   BackupRestore: undefined;
+  LegalDoc: { kind: 'privacy' | 'terms' };
+  Licenses: undefined;
 };
 
 export type MainTabParamList = {

@@ -12,6 +12,8 @@ import EventFormScreen from '../screens/EventFormScreen';
 import EventDetailScreen from '../screens/EventDetailScreen';
 import MeetingFormScreen from '../screens/MeetingFormScreen';
 import MeetingDetailScreen from '../screens/MeetingDetailScreen';
+import LegalDocScreen from '../screens/LegalDocScreen';
+import LicensesScreen from '../screens/LicensesScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -40,6 +42,8 @@ export default function RootNavigator() {
             <Stack.Screen name="EventDetail" component={EventDetailScreen} />
             <Stack.Screen name="MeetingForm" component={MeetingFormScreen} />
             <Stack.Screen name="MeetingDetail" component={MeetingDetailScreen} />
+            <Stack.Screen name="LegalDoc" component={LegalDocScreen} />
+            <Stack.Screen name="Licenses" component={LicensesScreen} />
           </>
         )}
       </Stack.Navigator>
