@@ -33,9 +33,7 @@ export const OPEN_SOURCE_LICENSES: LicenseEntry[] = [
   { name: 'react-native', version: '0.88.0', license: 'MIT', repository: 'https://github.com/facebook/react-native' },
   { name: 'react-native-gesture-handler', version: '3.3.0', license: 'MIT', repository: 'https://github.com/software-mansion/react-native-gesture-handler' },
   { name: 'react-native-paper', version: '5.15.3', license: 'MIT', repository: 'https://github.com/callstack/react-native-paper' },
-  { name: 'react-native-reanimated', version: '4.7.1', license: 'MIT', repository: 'https://github.com/software-mansion/react-native-reanimated' },
   { name: 'react-native-safe-area-context', version: '5.10.1', license: 'MIT', repository: 'https://github.com/appandflow/react-native-safe-area-context' },
   { name: 'react-native-screens', version: '4.30.0', license: 'MIT', repository: 'https://github.com/software-mansion/react-native-screens' },
   { name: 'react-native-svg', version: '15.16.0', license: 'MIT', repository: 'https://github.com/software-mansion/react-native-svg' },
-  { name: 'react-native-worklets', version: '0.13.0', license: 'MIT', repository: 'https://github.com/software-mansion/react-native-reanimated' },
 ];
