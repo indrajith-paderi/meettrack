@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Chip, TextInput, IconButton, Portal, Modal, List, Searchbar, Avatar, Text } from 'react-native-paper';
 import { Attendee, Contact } from '../models/types';
 import { listContacts } from '../db/repositories/contacts';
@@ -70,18 +70,21 @@ export default function AttendeesEditor({ attendees, onChange }: Props) {
         <Modal visible={pickerVisible} onDismiss={() => setPickerVisible(false)} contentContainerStyle={styles.modal}>
           <View style={styles.handle} />
           <Searchbar placeholder="Search contacts" value={query} onChangeText={setQuery} style={styles.search} />
-          {results.length === 0 ? (
-            <EmptyState icon="account-search-outline" title="No contacts found" />
-          ) : (
-            results.map((c) => (
-              <List.Item
-                key={c.id}
-                title={c.name || 'Unnamed'}
-                left={() => <Avatar.Text size={36} label={(c.name || '?').charAt(0).toUpperCase()} style={styles.rowAvatar} />}
-                onPress={() => addFromContact(c)}
-              />
-            ))
-          )}
+          <ScrollView style={styles.resultsScroll} keyboardShouldPersistTaps="handled">
+            {results.length === 0 ? (
+              <EmptyState icon="account-search-outline" title="No contacts found" />
+            ) : (
+              results.map((c) => (
+                <List.Item
+                  key={c.id}
+                  title={c.name || 'Unnamed'}
+                  titleNumberOfLines={1}
+                  left={() => <Avatar.Text size={36} label={(c.name || '?').charAt(0).toUpperCase()} style={styles.rowAvatar} />}
+                  onPress={() => addFromContact(c)}
+                />
+              ))
+            )}
+          </ScrollView>
         </Modal>
       </Portal>
     </View>
@@ -95,8 +98,9 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   chip: { marginRight: 4, marginBottom: 4, backgroundColor: '#EEF1FB' },
   chipGuest: { backgroundColor: '#FBE5CA' },
-  modal: { backgroundColor: '#fff', margin: 20, borderRadius: 20, padding: 16, maxHeight: '70%' },
+  modal: { backgroundColor: '#fff', marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#DBDEE8', alignSelf: 'center', marginBottom: 12 },
   search: { marginBottom: 8, elevation: 0, backgroundColor: '#F2F4FD' },
+  resultsScroll: { flexGrow: 0 },
   rowAvatar: { backgroundColor: '#2F5DE3', marginLeft: 4 },
 });
