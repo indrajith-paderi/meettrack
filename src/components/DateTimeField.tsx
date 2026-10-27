@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Button, Text } from 'react-native-paper';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
 
 interface Props {
@@ -17,26 +17,23 @@ export default function DateTimeField({ label, value, onChange, mode = 'datetime
 
   const current = value ? new Date(value) : new Date();
 
-  const onPickDate = (_: any, selected?: Date) => {
+  const onPickDate = (event: DateTimePickerEvent, selected?: Date) => {
     setShowDate(false);
-    if (!selected) return;
+    // Android fires onChange on cancel too; only apply it when the user actually confirmed.
+    if (event.type !== 'set' || !selected) return;
     if (mode === 'date') {
       onChange(selected.toISOString());
       return;
     }
     const merged = new Date(current);
     merged.setFullYear(selected.getFullYear(), selected.getMonth(), selected.getDate());
-    if (mode === 'datetime') {
-      onChange(merged.toISOString());
-      setShowTime(true);
-    } else {
-      onChange(merged.toISOString());
-    }
+    onChange(merged.toISOString());
+    if (mode === 'datetime') setShowTime(true);
   };
 
-  const onPickTime = (_: any, selected?: Date) => {
+  const onPickTime = (event: DateTimePickerEvent, selected?: Date) => {
     setShowTime(false);
-    if (!selected) return;
+    if (event.type !== 'set' || !selected) return;
     const merged = new Date(value ? new Date(value) : current);
     merged.setHours(selected.getHours(), selected.getMinutes());
     onChange(merged.toISOString());
@@ -56,7 +53,7 @@ export default function DateTimeField({ label, value, onChange, mode = 'datetime
         {label}
       </Text>
       <View style={styles.actions}>
-        <Button mode="outlined" compact onPress={() => setShowDate(true)}>
+        <Button mode="outlined" compact onPress={() => setShowDate(true)} icon={mode === 'time' ? 'clock-outline' : 'calendar-blank-outline'}>
           {display}
         </Button>
         {value ? (
