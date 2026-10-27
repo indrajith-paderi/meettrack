@@ -1,12 +1,15 @@
 import React, { useCallback, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, FlatList, ScrollView } from 'react-native';
-import { Appbar, List, FAB, Chip } from 'react-native-paper';
+import { Appbar, List, FAB, Chip, Button } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import dayjs from 'dayjs';
 import { Meeting, MeetingStatus } from '../models/types';
 import { listMeetings } from '../db/repositories/meetings';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
+import ContactPickerField from '../components/ContactPickerField';
+import EventPickerField from '../components/EventPickerField';
 
 const FILTERS: Array<{ label: string; value: MeetingStatus | 'all' }> = [
   { label: 'All', value: 'all' },
@@ -18,39 +21,69 @@ const FILTERS: Array<{ label: string; value: MeetingStatus | 'all' }> = [
 
 export default function MeetingsListScreen({ navigation }: any) {
   const [filter, setFilter] = useState<MeetingStatus | 'all'>('all');
+  const [filterContactId, setFilterContactId] = useState<string | null>(null);
+  const [filterEventId, setFilterEventId] = useState<string | null>(null);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
 
-  const load = useCallback(async (f: MeetingStatus | 'all') => {
-    const data = await listMeetings(f === 'all' ? undefined : { status: f });
-    setMeetings(data);
-  }, []);
+  const load = useCallback(
+    async (status: MeetingStatus | 'all', contactId: string | null, eventId: string | null) => {
+      const data = await listMeetings({
+        status: status === 'all' ? undefined : status,
+        contactId: contactId ?? undefined,
+        eventId: eventId ?? undefined,
+      });
+      setMeetings(data);
+    },
+    [],
+  );
 
   useFocusEffect(
     useCallback(() => {
-      load(filter);
-    }, [load, filter]),
+      load(filter, filterContactId, filterEventId);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, filter, filterContactId, filterEventId]),
   );
+
+  const activeExtraFilters = (filterContactId ? 1 : 0) + (filterEventId ? 1 : 0);
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.Content title="Meetings" />
-      </Appbar.Header>
+        <Appbar.Action
+          icon={activeExtraFilters > 0 ? 'filter' : 'filter-outline'}
+          onPress={() => setShowMoreFilters((v) => !v)}
+        />
+      </AppHeader>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow} contentContainerStyle={styles.filterContent}>
         {FILTERS.map((f) => (
-          <Chip
-            key={f.value}
-            selected={filter === f.value}
-            onPress={() => {
-              setFilter(f.value);
-              load(f.value);
-            }}
-            style={styles.filterChip}
-          >
+          <Chip key={f.value} selected={filter === f.value} onPress={() => setFilter(f.value)} style={styles.filterChip}>
             {f.label}
           </Chip>
         ))}
       </ScrollView>
+
+      {showMoreFilters ? (
+        <View style={styles.moreFilters}>
+          <ContactPickerField label="Filter by contact" contactId={filterContactId} onChange={setFilterContactId} />
+          <EventPickerField label="Filter by event" eventId={filterEventId} onChange={setFilterEventId} />
+          {activeExtraFilters > 0 ? (
+            <Button
+              compact
+              mode="text"
+              onPress={() => {
+                setFilterContactId(null);
+                setFilterEventId(null);
+              }}
+              style={styles.clearFiltersBtn}
+            >
+              Clear these filters
+            </Button>
+          ) : null}
+        </View>
+      ) : null}
+
       <FlatList
         data={meetings}
         keyExtractor={(m) => m.id}
@@ -83,10 +116,12 @@ export default function MeetingsListScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
-  filterRow: { marginBottom: 4, maxHeight: 48 },
+  filterRow: { marginTop: 10, marginBottom: 4, maxHeight: 48 },
   filterContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { marginRight: 8 },
+  moreFilters: { paddingHorizontal: 16, paddingTop: 8 },
+  clearFiltersBtn: { alignSelf: 'flex-start', marginTop: -4, marginBottom: 4 },
   list: { paddingBottom: 96, paddingTop: 8 },
-  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 12 },
+  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
   fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: '#2F5DE3' },
 });
