@@ -57,11 +57,21 @@ export default function MeetingsListScreen({ navigation }: any) {
         />
       </AppHeader>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow} contentContainerStyle={styles.filterContent}>
-        {FILTERS.map((f) => (
-          <Chip key={f.value} selected={filter === f.value} onPress={() => setFilter(f.value)} style={styles.filterChip}>
-            {f.label}
-          </Chip>
-        ))}
+        {FILTERS.map((f) => {
+          const active = filter === f.value;
+          return (
+            <Chip
+              key={f.value}
+              selected={active}
+              mode={active ? 'flat' : 'outlined'}
+              onPress={() => setFilter(f.value)}
+              style={[styles.filterChip, active ? styles.filterChipActive : styles.filterChipInactive]}
+              textStyle={active ? styles.filterChipActiveText : undefined}
+            >
+              {f.label}
+            </Chip>
+          );
+        })}
       </ScrollView>
 
       {showMoreFilters ? (
@@ -119,6 +129,9 @@ const styles = StyleSheet.create({
   filterRow: { marginTop: 10, marginBottom: 4, maxHeight: 48 },
   filterContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { marginRight: 8 },
+  filterChipActive: { backgroundColor: '#2F5DE3' },
+  filterChipActiveText: { color: '#FFFFFF' },
+  filterChipInactive: { backgroundColor: '#FFFFFF' },
   moreFilters: { paddingHorizontal: 16, paddingTop: 8 },
   clearFiltersBtn: { alignSelf: 'flex-start', marginTop: -4, marginBottom: 4 },
   list: { paddingBottom: 96, paddingTop: 8 },
