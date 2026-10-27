@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, Image, Alert, Linking } from 'react-native';
+import { View, StyleSheet, Image, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -10,7 +10,6 @@ import {
   Avatar,
   IconButton,
   Text,
-  ActivityIndicator,
   Snackbar,
   Card,
   List,
@@ -18,13 +17,10 @@ import {
 } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import Constants from 'expo-constants';
-import dayjs from 'dayjs';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
-import { backupToGoogleDrive } from '../services/backup';
-import { isGoogleSignedIn, signOutGoogle } from '../services/googleAuth';
 import { moderateScale } from '../utils/responsive';
 import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
 import { RootStackParamList } from '../navigation/types';
@@ -43,10 +39,7 @@ export default function ProfileScreen() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [signedIn, setSignedIn] = useState(false);
-  const [backingUp, setBackingUp] = useState(false);
   const [snackbar, setSnackbar] = useState<string | null>(null);
-  const [lastBackup, setLastBackup] = useState<string | null>(null);
 
   useEffect(() => {
     setName(profile?.name ?? '');
@@ -55,10 +48,6 @@ export default function ProfileScreen() {
     setPhotoUri(profile?.photoUri ?? null);
     if (profile && !profile.name) setEditing(true);
   }, [profile]);
-
-  useEffect(() => {
-    isGoogleSignedIn().then(setSignedIn);
-  }, []);
 
   const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -80,33 +69,6 @@ export default function ProfileScreen() {
     setEmail(profile?.email ?? '');
     setPhotoUri(profile?.photoUri ?? null);
     setEditing(false);
-  };
-
-  const backupNow = async () => {
-    setBackingUp(true);
-    try {
-      await backupToGoogleDrive();
-      setSignedIn(true);
-      setLastBackup(dayjs().format('DD MMM YYYY, hh:mm A'));
-      setSnackbar('Backup completed');
-    } catch (e: any) {
-      setSnackbar(e?.message ?? 'Backup failed');
-    } finally {
-      setBackingUp(false);
-    }
-  };
-
-  const signOut = () => {
-    Alert.alert('Sign out of Google', 'This only disconnects Drive backup, your local data stays.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign out',
-        onPress: async () => {
-          await signOutGoogle();
-          setSignedIn(false);
-        },
-      },
-    ]);
   };
 
   return (
@@ -149,7 +111,7 @@ export default function ProfileScreen() {
             <Card.Content>
               <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
               <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
-              <TextInput mode="outlined" label="Email (for backup)" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.fieldLast} />
+              <TextInput mode="outlined" label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.fieldLast} />
               <View style={styles.editActions}>
                 <Button mode="outlined" onPress={cancelEdit} style={styles.editActionBtn}>
                   Cancel
@@ -187,30 +149,6 @@ export default function ProfileScreen() {
             ) : null}
           </Card>
         )}
-
-        <Card style={styles.card}>
-          <Card.Content>
-            <Text variant="titleMedium" style={styles.cardTitle}>Google Drive backup</Text>
-            <Text variant="bodySmall" style={styles.hint}>
-              {signedIn ? 'Connected to Google Drive.' : 'Not connected yet.'}
-              {lastBackup ? ` Last backup: ${lastBackup}` : ''}
-            </Text>
-            <Button
-              mode="outlined"
-              icon="cloud-upload-outline"
-              onPress={backupNow}
-              disabled={backingUp}
-              style={styles.field}
-            >
-              {backingUp ? <ActivityIndicator /> : 'Backup now'}
-            </Button>
-            {signedIn ? (
-              <Button mode="text" onPress={signOut} compact style={styles.signOutBtn}>
-                Sign out of Google
-              </Button>
-            ) : null}
-          </Card.Content>
-        </Card>
 
         <Card style={styles.card}>
           <Card.Content style={styles.aboutContent}>
@@ -254,13 +192,10 @@ const styles = StyleSheet.create({
   heroName: { fontWeight: '700', color: '#1C1E26' },
   heroSub: { marginTop: 4, color: '#6B7280' },
   card: { borderRadius: 16, marginBottom: 14 },
-  cardTitle: { marginBottom: 12 },
   field: { marginBottom: 12 },
   fieldLast: { marginBottom: 4 },
   editActions: { flexDirection: 'row', gap: 10, marginTop: 8 },
   editActionBtn: { flex: 1, borderRadius: 12 },
-  hint: { marginBottom: 10, color: '#9AA3B5' },
-  signOutBtn: { alignSelf: 'flex-start', marginTop: -4 },
   aboutContent: { alignItems: 'center', paddingVertical: 8 },
   appName: { fontWeight: '700' },
   version: { color: '#9AA3B5', marginTop: 2 },

@@ -81,8 +81,7 @@
             "backgroundColor": "#1B3FAE"
           }
         }
-      ],
-      "@react-native-google-signin/google-signin"
+      ]
     ],
     "extra": {
       "eas": {

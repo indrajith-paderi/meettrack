@@ -11,7 +11,6 @@ export const OPEN_SOURCE_LICENSES: LicenseEntry[] = [
   { name: '@expo/vector-icons', version: '15.1.1', license: 'MIT', repository: 'https://github.com/expo/vector-icons' },
   { name: '@react-native-async-storage/async-storage', version: '2.2.0', license: 'MIT', repository: 'https://github.com/react-native-async-storage/async-storage' },
   { name: '@react-native-community/datetimepicker', version: '9.2.1', license: 'MIT', repository: 'https://github.com/react-native-datetimepicker/datetimepicker' },
-  { name: '@react-native-google-signin/google-signin', version: '16.1.5', license: 'MIT', repository: 'https://github.com/react-native-google-signin/google-signin' },
   { name: '@react-navigation/bottom-tabs', version: '7.21.0', license: 'MIT', repository: 'https://github.com/react-navigation/react-navigation' },
   { name: '@react-navigation/native', version: '7.5.1', license: 'MIT', repository: 'https://github.com/react-navigation/react-navigation' },
   { name: '@react-navigation/native-stack', version: '7.21.0', license: 'MIT', repository: 'https://github.com/react-navigation/react-navigation' },

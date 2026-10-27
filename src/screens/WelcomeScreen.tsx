@@ -1,37 +1,21 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
-import { Text, Button, ActivityIndicator } from 'react-native-paper';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { Text, Button } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
-import { restoreFromGoogleDrive } from '../services/backup';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
 export default function WelcomeScreen({ navigation }: Props) {
   const { refreshProfile } = useApp();
-  const [restoring, setRestoring] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const createFresh = async () => {
+  const getStarted = async () => {
     // A blank profile is enough to enter the app; details can be filled in from the Profile tab any time.
     await saveProfile({});
     await refreshProfile();
-  };
-
-  const restore = async () => {
-    setError(null);
-    setRestoring(true);
-    try {
-      await restoreFromGoogleDrive();
-      await refreshProfile();
-    } catch (e: any) {
-      setError(e?.message ?? 'Restore failed. Please try again.');
-    } finally {
-      setRestoring(false);
-    }
   };
 
   return (
@@ -47,25 +31,11 @@ export default function WelcomeScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.actions}>
-        <Button mode="contained" onPress={createFresh} style={styles.btn} contentStyle={styles.btnContent}>
-          Create new account
+        <Button mode="contained" onPress={getStarted} style={styles.btn} contentStyle={styles.btnContent}>
+          Get started
         </Button>
-        <Button
-          mode="outlined"
-          onPress={restore}
-          style={styles.btn}
-          contentStyle={styles.btnContent}
-          disabled={restoring}
-        >
-          {restoring ? <ActivityIndicator /> : 'Restore from Google Drive'}
-        </Button>
-        {error ? (
-          <Text variant="bodySmall" style={styles.error}>
-            {error}
-          </Text>
-        ) : null}
         <Text variant="bodySmall" style={styles.hint}>
-          Only one account can exist on this device at a time.
+          Everything stays on this device, nothing is sent anywhere.
         </Text>
       </View>
     </View>
@@ -80,6 +50,5 @@ const styles = StyleSheet.create({
   actions: { marginBottom: 48 },
   btn: { marginBottom: 12, borderRadius: 12 },
   btnContent: { height: 48 },
-  error: { color: '#E64848', textAlign: 'center', marginTop: 4 },
-  hint: { color: '#9AA3B5', textAlign: 'center', marginTop: 16 },
+  hint: { color: '#9AA3B5', textAlign: 'center', marginTop: 4 },
 });

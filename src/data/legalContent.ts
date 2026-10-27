@@ -10,15 +10,15 @@ export const PRIVACY_POLICY_UPDATED = '27 October 2026';
 export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   {
     heading: 'No backend server',
-    body: `${APP_NAME} does not run its own server. There is no company or third party collecting your data in the background. All the contacts, events, meetings, notes and profile details you enter are stored only in a local database on your own device.`,
+    body: `${APP_NAME} does not run its own server, and nothing you enter is sent anywhere. There is no company or third party collecting your data in the background. All the contacts, events, meetings, notes and profile details you enter are stored only in a local database on your own device.`,
   },
   {
-    heading: 'What leaves your device',
-    body: 'The only data that ever leaves your device is a backup file, and only if you choose to use the Google Drive backup feature. That backup is written to a hidden, app-only folder inside your own Google Drive account. It is never sent to the developer, never shared with any third party, and never used for analytics or advertising.',
+    heading: 'Nothing leaves your device',
+    body: `${APP_NAME} has no network features at all. Everything you see in the app, your contacts, events, meetings, notes and profile, stays in local storage on your phone. Uninstalling the app removes it permanently.`,
   },
   {
     heading: 'Permissions this app asks for',
-    body: 'Location: used only to save latitude/longitude on a contact when you tap "use current location." Photos: used only to set a contact or profile picture. Notifications: used only to remind you of upcoming meetings at the time you choose. None of these permissions are used to track you, and nothing collected through them leaves your device except inside your own optional Drive backup.',
+    body: 'Contacts: used only when you choose to import a phone contact, or keep an imported contact in sync with its phone-side entry. Location: used only to save latitude/longitude on a contact when you tap "use current location." Photos: used only to set a contact or profile picture. Notifications: used only to remind you of upcoming meetings at the time you choose. None of these permissions are used to track you, and nothing collected through them ever leaves your device.',
   },
   {
     heading: 'No analytics, no ads, no tracking',
@@ -26,7 +26,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Deleting your data',
-    body: 'Uninstalling the app removes everything stored locally. If you used Google Drive backup, you can delete that backup file from within Google Drive\'s app-data management, or by revoking the app\'s Drive access from your Google Account settings.',
+    body: 'Uninstalling the app removes everything stored locally. There is no copy anywhere else to delete.',
   },
   {
     heading: 'Contact',
@@ -43,11 +43,11 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'What this app is',
-    body: `${APP_NAME} is a personal productivity tool for tracking contacts, events and meetings on your own device, with an optional backup to your own Google Drive. It is provided as-is, without warranty of any kind, express or implied.`,
+    body: `${APP_NAME} is a personal productivity tool for tracking contacts, events and meetings entirely on your own device. It is provided as-is, without warranty of any kind, express or implied.`,
   },
   {
     heading: 'Your data, your responsibility',
-    body: `All data you enter is stored locally on your device. ${DEVELOPER_NAME} is not responsible for data loss from uninstalling the app, device loss or damage, or Google Drive account issues. Using the backup feature regularly is recommended if the data matters to you.`,
+    body: `All data you enter is stored locally on your device, with no copy kept anywhere else. ${DEVELOPER_NAME} is not responsible for data loss from uninstalling the app, or from device loss or damage.`,
   },
   {
     heading: 'Changes to the app',
