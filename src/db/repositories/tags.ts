@@ -74,6 +74,17 @@ export async function getEntityTagsBatch(
   return result;
 }
 
+export async function getTagUsageCounts(limit = 8): Promise<{ name: string; count: number }[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<any>(
+    `SELECT t.name as name, COUNT(*) as count FROM entity_tags et
+     JOIN tags t ON t.id = et.tag_id
+     GROUP BY t.id ORDER BY count DESC, t.name COLLATE NOCASE LIMIT ?`,
+    limit,
+  );
+  return rows.map((r) => ({ name: r.name as string, count: r.count as number }));
+}
+
 export async function entityIdsWithTag(entityType: string, tagName: string): Promise<string[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<any>(
