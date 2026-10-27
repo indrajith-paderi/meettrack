@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Alert } from 'react-native';
+import AppHeader from '../components/AppHeader';
+import { View, StyleSheet, Image, Alert } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Appbar, TextInput, Button, SegmentedButtons, Avatar, IconButton, Text } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, deleteContact, getContact, updateContact } from '../db/repositories/contacts';
+import { createOnPhone, deleteFromPhone, pushToPhone } from '../services/phoneContactSync';
 import TagEditor from '../components/TagEditor';
 import { moderateScale } from '../utils/responsive';
 
@@ -14,6 +18,7 @@ const AVATAR_SIZE = moderateScale(76);
 type Props = NativeStackScreenProps<RootStackParamList, 'ContactForm'>;
 
 export default function ContactFormScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { contactId } = route.params ?? {};
   const [name, setName] = useState('');
   const [position, setPosition] = useState('');
@@ -29,6 +34,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
   const [lng, setLng] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
+  const [phoneContactId, setPhoneContactId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!contactId) return;
@@ -49,6 +55,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
       setLng(c.lng != null ? String(c.lng) : '');
       setPhotoUri(c.photoUri);
       setTags(c.tags);
+      setPhoneContactId(c.phoneContactId);
     })();
   }, [contactId]);
 
@@ -86,14 +93,50 @@ export default function ContactFormScreen({ route, navigation }: Props) {
     };
     if (contactId) {
       await updateContact(contactId, input);
-    } else {
-      await createContact(input);
+      if (phoneContactId) {
+        pushToPhone(phoneContactId, { name: input.name, phone: input.phone1, email: input.email });
+      }
+      navigation.goBack();
+      return;
     }
-    navigation.goBack();
+    const created = await createContact(input);
+    Alert.alert('Add to phone contacts too?', 'This contact can stay only in MeetTrack, or you can also save it to your phone.', [
+      { text: 'MeetTrack only', onPress: () => navigation.goBack() },
+      {
+        text: 'Add to phone too',
+        onPress: async () => {
+          const phoneId = await createOnPhone({ name: input.name, phone: input.phone1, email: input.email });
+          if (phoneId) await updateContact(created.id, { phoneContactId: phoneId });
+          navigation.goBack();
+        },
+      },
+    ]);
   };
 
   const remove = () => {
     if (!contactId) return;
+    if (phoneContactId) {
+      Alert.alert('Delete contact', 'This contact is linked to your phone contacts.', [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'MeetTrack only',
+          onPress: async () => {
+            await deleteContact(contactId);
+            navigation.goBack();
+          },
+        },
+        {
+          text: 'Delete from phone too',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteFromPhone(phoneContactId);
+            await deleteContact(contactId);
+            navigation.goBack();
+          },
+        },
+      ]);
+      return;
+    }
     Alert.alert('Delete contact', 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -109,12 +152,17 @@ export default function ContactFormScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={contactId ? 'Edit Contact' : 'New Contact'} />
         {contactId ? <Appbar.Action icon="delete-outline" onPress={remove} /> : null}
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.form}>
+      </AppHeader>
+      <KeyboardAwareScrollView
+        contentContainerStyle={[styles.form, { paddingBottom: 48 + insets.bottom }]}
+        enableOnAndroid
+        extraScrollHeight={24}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.photoRow}>
           <View style={styles.photoWrap}>
             {photoUri ? (
@@ -150,7 +198,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
           Save contact
         </Button>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 }

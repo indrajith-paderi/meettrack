@@ -1,15 +1,9 @@
 const { withAndroidManifest } = require('@expo/config-plugins');
 
-// Some libraries' own manifests request more than this app actually uses:
-// expo-image-picker always asks for camera-adjacent permissions even though this
-// app only ever picks from the gallery, and expo-contacts asks for write access
-// even though this app only ever reads contacts to import them.
+// expo-image-picker's own manifest always requests camera-adjacent permissions
+// even though this app only ever picks from the gallery, never records.
 // Strip the ones we don't use so the install permission list matches what the app does.
-const UNUSED_PERMISSIONS = [
-  'android.permission.RECORD_AUDIO',
-  'android.permission.SYSTEM_ALERT_WINDOW',
-  'android.permission.WRITE_CONTACTS',
-];
+const UNUSED_PERMISSIONS = ['android.permission.RECORD_AUDIO', 'android.permission.SYSTEM_ALERT_WINDOW'];
 
 // Marking the node for removal (rather than deleting the array entry) makes the Android
 // Gradle manifest merger drop the permission for good, even when another library's manifest

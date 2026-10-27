@@ -1,18 +1,22 @@
 import React, { useCallback, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, ScrollView, Image, Linking } from 'react-native';
-import { Appbar, Avatar, Text, Chip, Divider, List, Button } from 'react-native-paper';
+import { Appbar, Avatar, Text, Chip, Card, List, Button, IconButton } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import dayjs from 'dayjs';
 import { RootStackParamList } from '../navigation/types';
 import { Contact, Meeting } from '../models/types';
 import { getContact } from '../db/repositories/contacts';
 import { listMeetings } from '../db/repositories/meetings';
+import { openWhatsAppChat } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ContactDetail'>;
 
 export default function ContactDetailScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { contactId } = route.params;
   const [contact, setContact] = useState<Contact | null>(null);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -41,12 +45,12 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={contact.name || 'Contact'} />
         <Appbar.Action icon="pencil-outline" onPress={() => navigation.navigate('ContactForm', { contactId })} />
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.body}>
+      </AppHeader>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}>
         <View style={styles.header}>
           {contact.photoUri ? (
             <Image source={{ uri: contact.photoUri }} style={styles.avatarImg} />
@@ -61,6 +65,11 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
               {[contact.position, contact.place].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
+          {contact.phoneContactId ? (
+            <Chip compact icon="cellphone-link" style={styles.syncedChip} textStyle={styles.syncedChipText}>
+              Synced with phone contacts
+            </Chip>
+          ) : null}
           {contact.tags.length ? (
             <View style={styles.tagRow}>
               {contact.tags.map((t) => (
@@ -72,57 +81,66 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
           ) : null}
         </View>
 
-        <Divider style={styles.divider} />
-
-        {phones.map((p, i) => (
-          <List.Item
-            key={i}
-            title={p.value}
-            description={p.tag ?? undefined}
-            left={() => <List.Icon icon="phone-outline" />}
-            right={() => <List.Icon icon="whatsapp" color="#25D366" />}
-            onPress={() => Linking.openURL(`tel:${p.value}`)}
-          />
-        ))}
-        {contact.email ? (
-          <List.Item
-            title={contact.email}
-            left={() => <List.Icon icon="email-outline" />}
-            onPress={() => Linking.openURL(`mailto:${contact.email}`)}
-          />
-        ) : null}
-        {contact.lat != null && contact.lng != null ? (
-          <List.Item
-            title="View on map"
-            description={`${contact.lat.toFixed(5)}, ${contact.lng.toFixed(5)}`}
-            left={() => <List.Icon icon="map-marker-outline" />}
-            onPress={openMap}
-          />
-        ) : null}
-
-        <Divider style={styles.divider} />
+        <Card style={styles.card}>
+          {phones.map((p, i) => (
+            <List.Item
+              key={i}
+              title={p.value}
+              description={p.tag ?? undefined}
+              left={() => <List.Icon icon="phone-outline" />}
+              right={() => (
+                <IconButton
+                  icon="whatsapp"
+                  iconColor="#25D366"
+                  onPress={() => openWhatsAppChat(p.value!)}
+                />
+              )}
+              onPress={() => Linking.openURL(`tel:${p.value}`)}
+            />
+          ))}
+          {contact.email ? (
+            <List.Item
+              title={contact.email}
+              left={() => <List.Icon icon="email-outline" />}
+              onPress={() => Linking.openURL(`mailto:${contact.email}`)}
+            />
+          ) : null}
+          {contact.lat != null && contact.lng != null ? (
+            <List.Item
+              title="View on map"
+              description={`${contact.lat.toFixed(5)}, ${contact.lng.toFixed(5)}`}
+              left={() => <List.Icon icon="map-marker-outline" />}
+              onPress={openMap}
+            />
+          ) : null}
+          {phones.length === 0 && !contact.email && contact.lat == null ? (
+            <List.Item title="No contact details yet" left={() => <List.Icon icon="information-outline" />} />
+          ) : null}
+        </Card>
 
         <View style={styles.sectionHeaderRow}>
           <Text variant="titleMedium">Meetings ({meetings.length})</Text>
-          <Button
-            compact
-            mode="text"
-            onPress={() => navigation.navigate('MeetingForm', { contactId })}
-          >
+          <Button compact mode="text" onPress={() => navigation.navigate('MeetingForm', { contactId })}>
             + New
           </Button>
         </View>
-        {meetings.map((m) => (
-          <List.Item
-            key={m.id}
-            title={m.title || 'Meeting'}
-            description={m.datetime ? dayjs(m.datetime).format('DD MMM YYYY, hh:mm A') : undefined}
-            titleNumberOfLines={1}
-            descriptionNumberOfLines={1}
-            right={() => <StatusBadge status={m.status} />}
-            onPress={() => navigation.navigate('MeetingDetail', { meetingId: m.id })}
-          />
-        ))}
+        <Card style={styles.card}>
+          {meetings.length === 0 ? (
+            <List.Item title="No meetings yet" left={() => <List.Icon icon="calendar-blank-outline" />} />
+          ) : (
+            meetings.map((m) => (
+              <List.Item
+                key={m.id}
+                title={m.title || 'Meeting'}
+                description={m.datetime ? dayjs(m.datetime).format('DD MMM YYYY, hh:mm A') : undefined}
+                titleNumberOfLines={1}
+                descriptionNumberOfLines={1}
+                right={() => <StatusBadge status={m.status} />}
+                onPress={() => navigation.navigate('MeetingDetail', { meetingId: m.id })}
+              />
+            ))
+          )}
+        </Card>
       </ScrollView>
     </View>
   );
@@ -130,13 +148,15 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
-  body: { padding: 16, paddingBottom: 48 },
-  header: { alignItems: 'center', marginBottom: 8 },
+  body: { padding: 16 },
+  header: { alignItems: 'center', marginBottom: 16 },
   avatarImg: { width: 72, height: 72, borderRadius: 36 },
   name: { marginTop: 10, fontWeight: '700' },
   sub: { color: '#6B7280', marginTop: 2 },
+  syncedChip: { marginTop: 8, backgroundColor: '#D4F1EA' },
+  syncedChipText: { color: '#063A30' },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10, justifyContent: 'center' },
   tag: { backgroundColor: '#EEF1FB' },
-  divider: { marginVertical: 12 },
-  sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  card: { borderRadius: 16, marginBottom: 16 },
+  sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
 });

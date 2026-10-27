@@ -67,7 +67,7 @@ export async function updateContact(id: string, input: ContactInput): Promise<Co
   if (!existing) return null;
   const merged = { ...existing, ...input };
   await db.runAsync(
-    `UPDATE contacts SET name=?, position=?, place=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, updated_at=? WHERE id=?`,
+    `UPDATE contacts SET name=?, position=?, place=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, phone_contact_id=?, updated_at=? WHERE id=?`,
     merged.name ?? null,
     merged.position ?? null,
     merged.place ?? null,
@@ -81,6 +81,7 @@ export async function updateContact(id: string, input: ContactInput): Promise<Co
     merged.lat ?? null,
     merged.lng ?? null,
     merged.photoUri ?? null,
+    merged.phoneContactId ?? null,
     nowIso(),
     id,
   );
