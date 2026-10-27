@@ -36,6 +36,9 @@ yarn-error.*
 # editor/tooling runtime state
 .claude/
 
+# local debugging screenshots, not project assets
+/ss/
+
 # typescript
 *.tsbuildinfo
 

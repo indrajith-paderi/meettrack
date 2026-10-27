@@ -64,6 +64,13 @@
       "expo-font",
       "./plugins/withTrimmedPermissions.js",
       [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "dark"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
