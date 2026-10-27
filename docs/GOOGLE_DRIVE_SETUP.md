@@ -2,7 +2,8 @@
 
 The app backs up and restores everything through Google Drive's `appDataFolder`, a
 hidden per-app storage space (the user never sees these files in their own Drive).
-This needs one Google Cloud project and one Android OAuth client, set up once.
+Sign-in uses Google's native Android Sign-In SDK, not a browser redirect, since
+Google's "Android" OAuth client type only works with the native flow.
 
 ## 1. Create a Google Cloud project
 
@@ -10,52 +11,66 @@ This needs one Google Cloud project and one Android OAuth client, set up once.
    new project (or reuse an existing one).
 2. Open **APIs & Services > Library**, search for **Google Drive API**, and enable it.
 
-## 2. Configure the OAuth consent screen
+## 2. Configure the OAuth consent screen (Google Auth Platform)
 
-1. Open **APIs & Services > OAuth consent screen**.
-2. Choose **External** (unless you have a Google Workspace org and want Internal).
-3. Fill in the app name, support email and developer contact email.
-4. Under **Scopes**, add `https://www.googleapis.com/auth/drive.appdata`.
-5. Under **Test users**, add the Google account(s) that will use the app while it's
-   unpublished. Google limits unverified apps to its listed test users.
+1. Open **APIs & Services > OAuth consent screen** (sometimes shown as "Google Auth
+   Platform > Get started").
+2. App name: `MeetTrack`, support email: yours, audience: **External**, developer
+   contact email: yours. Agree to the user data policy and create.
+3. On the **Audience** tab, under **Test users**, add every Google account that will
+   sign in while the app is unverified, sign-in is blocked for anyone not listed.
+4. On the **Data Access** tab, **Add or remove scopes**, add
+   `https://www.googleapis.com/auth/drive.appdata`, update.
 
-## 3. Get your signing key's SHA-1 fingerprint
+## 3. Get the SHA-1 fingerprint for every build you'll test
 
-Run this on the machine that builds the APK (where `android/app/debug.keystore`
-lives, or wherever your release keystore lives):
+Each signing key (debug keystore, each EAS build profile, a future Play Store
+release key) needs its own registered Android OAuth client.
 
-```
-keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android
-```
+- Local Gradle build: `cd android && gradlew.bat signingReport` (or `./gradlew
+  signingReport` on Mac/Linux), read the `SHA1:` line under `Variant: debug`.
+- EAS Build: `npx eas-cli@latest credentials`, pick **Android > <profile> >
+  Keystore**, it shows the SHA-1 directly.
 
-Copy the `SHA1:` value. Repeat with your release keystore once you have one, since
-each signing key needs its own OAuth client.
+## 4. Create an Android OAuth client, one per SHA-1
 
-## 4. Create the Android OAuth client
-
-1. Open **APIs & Services > Credentials > Create Credentials > OAuth client ID**.
+1. **APIs & Services > Credentials > Create Credentials > OAuth client ID** (or the
+   **Clients** tab).
 2. Application type: **Android**.
 3. Package name: `com.indrajith.meettrack`.
-4. SHA-1 certificate fingerprint: paste the value from step 3.
-5. Create it, then copy the generated client ID (it ends in
-   `.apps.googleusercontent.com`). Android clients don't get a client secret, the
-   app authenticates with PKCE instead.
+4. SHA-1 certificate fingerprint: from step 3.
+5. Create. Android clients don't get a client secret, repeat this for every SHA-1
+   you need (debug, EAS preview, release, etc.) — the app only uses whichever
+   signing key actually built the APK you're running, so Google validates it
+   automatically via package name + signature. Nothing from this client ID needs
+   to go into the app's code.
 
-## 5. Plug the client ID into the app
+## 5. Create one Web OAuth client (used once, for all builds)
+
+The native Google Sign-In SDK needs a **Web application** type client ID to
+validate token audience, this is separate from the Android clients above and only
+needs to exist once for the whole project.
+
+1. **Create Credentials > OAuth client ID**.
+2. Application type: **Web application**.
+3. Name: anything, e.g. "MeetTrack Web (for native sign-in)".
+4. Leave Authorized redirect URIs empty, it's not used for a redirect in this flow.
+5. Create, copy the client ID.
+
+## 6. Plug the web client ID into the app
 
 Open `src/services/googleAuth.ts` and replace the placeholder:
 
 ```ts
-export const GOOGLE_ANDROID_CLIENT_ID = 'REPLACE_WITH_YOUR_ANDROID_OAUTH_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_WEB_CLIENT_ID = 'REPLACE_WITH_YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com';
 ```
 
-with the client ID from step 4. Rebuild the app after changing it.
+with the client ID from step 5. Rebuild the app after changing it.
 
 ## Notes
 
-- If you later build a release APK with a different keystore, create a second
-  Android OAuth client for that keystore's SHA-1 and swap the client ID in before
-  shipping a release build (or keep both clients and pick per build).
-- While the OAuth consent screen is unverified, only the test users you listed in
-  step 2 can sign in. Submitting the app for verification removes that limit, but
-  isn't required for personal use.
+- Only step 5 and 6 need code changes. Step 4's Android clients exist purely so
+  Google recognizes your signed APK, you never reference their client IDs anywhere.
+- While the OAuth consent screen is unverified, only the test users listed in step
+  2 can sign in. Submitting the app for verification removes that limit, but isn't
+  required for personal use.
