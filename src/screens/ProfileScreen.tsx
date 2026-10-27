@@ -116,32 +116,31 @@ export default function ProfileScreen() {
         {!editing ? <Appbar.Action icon="pencil-outline" onPress={() => setEditing(true)} /> : null}
       </AppHeader>
       <KeyboardAwareScrollView
-        contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}
+        contentContainerStyle={{ ...styles.body, paddingBottom: 48 + insets.bottom }}
         enableOnAndroid
         extraScrollHeight={24}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.hero}>
-          <View style={styles.heroBanner} />
           <View style={styles.photoWrap}>
             {photoUri ? (
               <Image source={{ uri: photoUri }} style={styles.photo} />
             ) : (
-              <Avatar.Text size={AVATAR_SIZE} label={(name || '?').charAt(0).toUpperCase()} style={styles.avatarFallback} />
+              <Avatar.Text size={AVATAR_SIZE} label={(name || '?').charAt(0).toUpperCase()} />
             )}
             {editing ? (
               <IconButton icon="camera-outline" mode="contained-tonal" size={18} onPress={pickPhoto} style={styles.photoBtn} />
             ) : null}
           </View>
           {!editing ? (
-            <>
+            <View style={styles.heroTextCol}>
               <Text variant="headlineSmall" style={styles.heroName}>{name || 'Add your name'}</Text>
               {phone || email ? (
                 <Text variant="bodyMedium" style={styles.heroSub}>
                   {[phone, email].filter(Boolean).join('  ·  ')}
                 </Text>
               ) : null}
-            </>
+            </View>
           ) : null}
         </View>
 
@@ -246,23 +245,13 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
-  body: { paddingHorizontal: 16, paddingTop: 0 },
-  hero: { alignItems: 'center', marginBottom: 16 },
-  heroBanner: {
-    position: 'absolute',
-    top: 0,
-    left: -16,
-    right: -16,
-    height: 96,
-    backgroundColor: '#E1E8FC',
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE, marginTop: 40 },
-  photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, borderWidth: 4, borderColor: '#F7F8FC' },
-  avatarFallback: { borderWidth: 4, borderColor: '#F7F8FC' },
+  body: { paddingHorizontal: 16, paddingTop: 20 },
+  hero: { alignItems: 'center', marginBottom: 20 },
+  photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
+  photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
   photoBtn: { position: 'absolute', right: -6, bottom: -6, margin: 0, backgroundColor: '#fff' },
-  heroName: { marginTop: 14, fontWeight: '700', color: '#1C1E26' },
+  heroTextCol: { alignItems: 'center', marginTop: 14 },
+  heroName: { fontWeight: '700', color: '#1C1E26' },
   heroSub: { marginTop: 4, color: '#6B7280' },
   card: { borderRadius: 16, marginBottom: 14 },
   cardTitle: { marginBottom: 12 },

@@ -182,7 +182,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         {contactId ? <Appbar.Action icon="delete-outline" onPress={remove} /> : null}
       </AppHeader>
       <KeyboardAwareScrollView
-        contentContainerStyle={[styles.form, { paddingBottom: 48 + insets.bottom }]}
+        contentContainerStyle={{ ...styles.form, paddingBottom: 48 + insets.bottom }}
         enableOnAndroid
         extraScrollHeight={24}
         keyboardShouldPersistTaps="handled"
