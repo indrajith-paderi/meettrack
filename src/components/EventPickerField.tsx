@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Button, Text, Portal, Modal, List, Searchbar } from 'react-native-paper';
+import { Portal, Modal, List, Searchbar } from 'react-native-paper';
 import dayjs from 'dayjs';
 import { EventItem } from '../models/types';
 import { listEvents, getEvent } from '../db/repositories/events';
+import PickerField from './PickerField';
+import EmptyState from './EmptyState';
 
 interface Props {
   label: string;
@@ -27,34 +29,36 @@ export default function EventPickerField({ label, eventId, onChange }: Props) {
   }, [visible, query]);
 
   return (
-    <View style={styles.row}>
-      <Text variant="bodyMedium" style={styles.label}>
-        {label}
-      </Text>
-      <View style={styles.actions}>
-        <Button mode="outlined" compact onPress={() => setVisible(true)}>
-          {selected?.title || 'Not linked'}
-        </Button>
-        {selected ? (
-          <Button compact mode="text" onPress={() => onChange(null)}>
-            Clear
-          </Button>
-        ) : null}
-      </View>
+    <View>
+      <PickerField
+        label={label}
+        icon="calendar-blank-outline"
+        placeholder="Not linked"
+        valueLabel={selected?.title ?? null}
+        onPress={() => setVisible(true)}
+        onClear={selected ? () => onChange(null) : undefined}
+      />
       <Portal>
         <Modal visible={visible} onDismiss={() => setVisible(false)} contentContainerStyle={styles.modal}>
+          <View style={styles.handle} />
           <Searchbar placeholder="Search events" value={query} onChangeText={setQuery} style={styles.search} />
-          {results.map((e) => (
-            <List.Item
-              key={e.id}
-              title={e.title || 'Untitled event'}
-              description={e.date ? dayjs(e.date).format('DD MMM YYYY') : undefined}
-              onPress={() => {
-                onChange(e.id);
-                setVisible(false);
-              }}
-            />
-          ))}
+          {results.length === 0 ? (
+            <EmptyState icon="calendar-search" title="No events found" />
+          ) : (
+            results.map((e) => (
+              <List.Item
+                key={e.id}
+                title={e.title || 'Untitled event'}
+                description={e.date ? dayjs(e.date).format('DD MMM YYYY') : undefined}
+                left={() => <List.Icon icon="calendar-blank-outline" />}
+                right={e.id === eventId ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
+                onPress={() => {
+                  onChange(e.id);
+                  setVisible(false);
+                }}
+              />
+            ))
+          )}
         </Modal>
       </Portal>
     </View>
@@ -62,9 +66,7 @@ export default function EventPickerField({ label, eventId, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { marginBottom: 14 },
-  label: { marginBottom: 6, color: '#6B7280' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  modal: { backgroundColor: '#fff', margin: 20, borderRadius: 16, padding: 16, maxHeight: '70%' },
-  search: { marginBottom: 8 },
+  modal: { backgroundColor: '#fff', margin: 20, borderRadius: 20, padding: 16, maxHeight: '75%' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#DBDEE8', alignSelf: 'center', marginBottom: 12 },
+  search: { marginBottom: 8, elevation: 0, backgroundColor: '#F2F4FD' },
 });
