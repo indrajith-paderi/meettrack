@@ -16,6 +16,12 @@ export async function shareTextToWhatsApp(text: string): Promise<void> {
   await shareTextGeneric(text);
 }
 
+/** Opens a WhatsApp chat with a specific number directly (not a generic share). */
+export function openWhatsAppChat(phoneNumber: string): Promise<void> {
+  const digits = phoneNumber.replace(/[^0-9]/g, '');
+  return Linking.openURL(`https://wa.me/${digits}`);
+}
+
 export async function shareTextGeneric(text: string): Promise<void> {
   const fileUri = `${FileSystem.cacheDirectory}share-${Date.now()}.txt`;
   await FileSystem.writeAsStringAsync(fileUri, text, { encoding: FileSystem.EncodingType.UTF8 });
