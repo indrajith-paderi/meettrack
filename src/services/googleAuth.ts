@@ -3,7 +3,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // Web client id, used only so the native sign-in SDK can validate the token
 // audience. Create it in Google Cloud Console as a "Web application" OAuth
 // client (no redirect URIs needed there). See docs/GOOGLE_DRIVE_SETUP.md.
-const GOOGLE_WEB_CLIENT_ID = 'REPLACE_WITH_YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_WEB_CLIENT_ID = '802165622059-m3t14tm8nk9t98ua2lu85sbja3aciptr.apps.googleusercontent.com';
 
 const SCOPES = ['https://www.googleapis.com/auth/drive.appdata'];
 
