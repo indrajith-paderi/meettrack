@@ -28,6 +28,7 @@ export interface Contact {
   lat: number | null;
   lng: number | null;
   photoUri: string | null;
+  phoneContactId: string | null;
   tags: string[]; // tag names
   createdAt: string;
   updatedAt: string;

@@ -3,6 +3,7 @@ export type RootStackParamList = {
   Main: undefined;
   ContactForm: { contactId?: string };
   ContactDetail: { contactId: string };
+  ImportContacts: undefined;
   EventForm: { eventId?: string };
   EventDetail: { eventId: string };
   MeetingForm: { meetingId?: string; eventId?: string; contactId?: string; parentMeetingId?: string };

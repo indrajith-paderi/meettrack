@@ -37,8 +37,8 @@ export async function createContact(input: ContactInput): Promise<Contact> {
   const id = newId();
   const now = nowIso();
   await db.runAsync(
-    `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     input.name ?? null,
     input.position ?? null,
@@ -53,6 +53,7 @@ export async function createContact(input: ContactInput): Promise<Contact> {
     input.lat ?? null,
     input.lng ?? null,
     input.photoUri ?? null,
+    input.phoneContactId ?? null,
     now,
     now,
   );
@@ -97,6 +98,14 @@ export async function contactsByTag(tagName: string): Promise<string[]> {
   return entityIdsWithTag(ENTITY, tagName);
 }
 
+export async function getImportedPhoneContactIds(): Promise<Set<string>> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<any>(
+    'SELECT phone_contact_id FROM contacts WHERE phone_contact_id IS NOT NULL',
+  );
+  return new Set(rows.map((r) => r.phone_contact_id as string));
+}
+
 function rowToContact(row: any, tags: string[]): Contact {
   return {
     id: row.id,
@@ -113,6 +122,7 @@ function rowToContact(row: any, tags: string[]): Contact {
     lat: row.lat,
     lng: row.lng,
     photoUri: row.photo_uri,
+    phoneContactId: row.phone_contact_id,
     tags,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

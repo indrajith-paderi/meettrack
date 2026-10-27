@@ -42,10 +42,12 @@ CREATE TABLE IF NOT EXISTS contacts (
   lat REAL,
   lng REAL,
   photo_uri TEXT,
+  phone_contact_id TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_contacts_name ON contacts(name);
+CREATE INDEX IF NOT EXISTS idx_contacts_phone_contact_id ON contacts(phone_contact_id);
 
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,

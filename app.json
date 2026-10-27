@@ -55,6 +55,12 @@
           "photosPermission": "MeetTrack uses your photos to set contact and profile pictures."
         }
       ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "MeetTrack reads your phone contacts only when you choose to import them."
+        }
+      ],
       "expo-font",
       "./plugins/withTrimmedPermissions.js",
       [

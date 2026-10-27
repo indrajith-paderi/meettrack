@@ -29,6 +29,7 @@ export default function ContactsListScreen({ navigation }: any) {
     <View style={styles.container}>
       <Appbar.Header elevated>
         <Appbar.Content title="Contacts" />
+        <Appbar.Action icon="account-arrow-down-outline" onPress={() => navigation.navigate('ImportContacts')} />
       </Appbar.Header>
       <Searchbar
         placeholder="Search name, place, position..."
