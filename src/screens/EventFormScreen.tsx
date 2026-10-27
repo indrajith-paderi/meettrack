@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import AppHeader from '../components/AppHeader';
+import { View, StyleSheet, Alert } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Appbar, TextInput, Button, Text } from 'react-native-paper';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -11,6 +14,7 @@ import ContactPickerField from '../components/ContactPickerField';
 type Props = NativeStackScreenProps<RootStackParamList, 'EventForm'>;
 
 export default function EventFormScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { eventId } = route.params ?? {};
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -64,12 +68,17 @@ export default function EventFormScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={eventId ? 'Edit Event' : 'New Event'} />
         {eventId ? <Appbar.Action icon="delete-outline" onPress={remove} /> : null}
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.form}>
+      </AppHeader>
+      <KeyboardAwareScrollView
+        contentContainerStyle={[styles.form, { paddingBottom: 48 + insets.bottom }]}
+        enableOnAndroid
+        extraScrollHeight={24}
+        keyboardShouldPersistTaps="handled"
+      >
         <TextInput mode="outlined" label="Title" value={title} onChangeText={setTitle} style={styles.field} />
         <TextInput
           mode="outlined"
@@ -83,7 +92,7 @@ export default function EventFormScreen({ route, navigation }: Props) {
         <TextInput mode="outlined" label="Location" value={location} onChangeText={setLocation} style={styles.field} />
 
         <DateTimeField label="Date" value={date} onChange={setDate} mode="date" />
-        <ContactPickerField label="Linked contact" contactId={contactId} onChange={setContactId} />
+        <ContactPickerField label="Contact" contactId={contactId} onChange={setContactId} />
 
         <Text variant="labelLarge" style={styles.sectionLabel}>Tags</Text>
         <TagEditor tags={tags} onChange={setTags} />
@@ -91,7 +100,7 @@ export default function EventFormScreen({ route, navigation }: Props) {
         <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
           Save event
         </Button>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 }
