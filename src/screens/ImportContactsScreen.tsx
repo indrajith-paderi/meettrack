@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, getImportedPhoneContactIds } from '../db/repositories/contacts';
+import { isValidPhoneNumber } from '../utils/phone';
 import EmptyState from '../components/EmptyState';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ImportContacts'>;
@@ -64,7 +65,9 @@ export default function ImportContactsScreen({ navigation }: Props) {
             alreadyImported: imported.has(d.id),
           };
         })
-        .filter((r) => r.phone || r.email);
+        // A phone number is required for this app's contacts, so phone contacts
+        // with no number, or an obviously-invalid one, aren't offered for import.
+        .filter((r) => r.phone && isValidPhoneNumber(r.phone));
       mapped.sort((a, b) => a.name.localeCompare(b.name));
       setRows(mapped);
       setLoading(false);
@@ -138,7 +141,7 @@ export default function ImportContactsScreen({ navigation }: Props) {
         </View>
       ) : (
         <>
-          <Searchbar placeholder="Search phone contacts..." value={query} onChangeText={setQuery} style={styles.search} />
+          <Searchbar placeholder="Search phone contacts..." value={query} onChangeText={setQuery} style={styles.search} elevation={0} />
           <FlatList
             data={filtered}
             keyExtractor={(item) => item.id}
@@ -189,7 +192,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   settingsBtn: { marginTop: 8, borderRadius: 12 },
-  search: { marginHorizontal: 16, marginBottom: 8, borderRadius: 12 },
+  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: '#EEF1FB' },
   list: { paddingBottom: 96 },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   importBtn: { borderRadius: 12 },

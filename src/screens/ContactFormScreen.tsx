@@ -8,10 +8,11 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { createContact, deleteContact, getContact, updateContact } from '../db/repositories/contacts';
+import { createContact, deleteContact, findContactByPhone, getContact, updateContact } from '../db/repositories/contacts';
 import { createOnPhone, deleteFromPhone, pushToPhone } from '../services/phoneContactSync';
 import TagEditor from '../components/TagEditor';
 import { moderateScale } from '../utils/responsive';
+import { isValidPhoneNumber } from '../utils/phone';
 
 const AVATAR_SIZE = moderateScale(76);
 
@@ -35,6 +36,8 @@ export default function ContactFormScreen({ route, navigation }: Props) {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [phoneContactId, setPhoneContactId] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!contactId) return;
@@ -75,6 +78,27 @@ export default function ContactFormScreen({ route, navigation }: Props) {
   };
 
   const save = async () => {
+    setPhoneError(null);
+    const enteredPhones = [phone1, phone2, phone3].map((p) => p.trim()).filter(Boolean);
+    if (enteredPhones.length === 0) {
+      setPhoneError('At least one phone number is required.');
+      return;
+    }
+    for (const p of enteredPhones) {
+      if (!isValidPhoneNumber(p)) {
+        setPhoneError(`"${p}" needs to be 7-15 digits (include the country code for non-local numbers).`);
+        return;
+      }
+    }
+    setSaving(true);
+    for (const p of enteredPhones) {
+      const existing = await findContactByPhone(p, contactId);
+      if (existing) {
+        setPhoneError(`${p} is already saved for ${existing.name || 'another contact'}.`);
+        setSaving(false);
+        return;
+      }
+    }
     const input = {
       name: name || null,
       position: position || null,
@@ -182,6 +206,11 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         <PhoneRow label="Phone 1" value={phone1} onChangeValue={setPhone1} tag={phoneTag1} onChangeTag={setPhoneTag1} />
         <PhoneRow label="Phone 2" value={phone2} onChangeValue={setPhone2} tag={phoneTag2} onChangeTag={setPhoneTag2} />
         <PhoneRow label="Phone 3" value={phone3} onChangeValue={setPhone3} tag={phoneTag3} onChangeTag={setPhoneTag3} />
+        {phoneError ? (
+          <Text variant="bodySmall" style={styles.phoneError}>
+            {phoneError}
+          </Text>
+        ) : null}
 
         <Text variant="labelLarge" style={styles.sectionLabel}>Location</Text>
         <View style={styles.row}>
@@ -195,7 +224,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         <Text variant="labelLarge" style={styles.sectionLabel}>Tags</Text>
         <TagEditor tags={tags} onChange={setTags} />
 
-        <Button mode="contained" onPress={save} style={styles.save} contentStyle={{ height: 48 }}>
+        <Button mode="contained" onPress={save} loading={saving} disabled={saving} style={styles.save} contentStyle={{ height: 48 }}>
           Save contact
         </Button>
       </KeyboardAwareScrollView>
@@ -254,6 +283,7 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   phoneRow: { marginBottom: 4 },
   phoneInput: { marginBottom: 6 },
+  phoneError: { color: '#DC3545', marginBottom: 12, marginTop: -4 },
   segmented: { marginBottom: 10 },
   sectionLabel: { marginTop: 8, marginBottom: 8, color: '#6B7280' },
   locBtn: { alignSelf: 'flex-start', marginBottom: 8 },

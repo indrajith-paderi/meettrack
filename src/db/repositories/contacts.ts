@@ -1,6 +1,7 @@
 import { getDb, newId, nowIso } from '../client';
 import { Contact } from '../../models/types';
 import { getEntityTags, getEntityTagsBatch, setEntityTags, entityIdsWithTag } from './tags';
+import { phoneNumbersMatch } from '../../utils/phone';
 
 const ENTITY = 'contact';
 
@@ -97,6 +98,22 @@ export async function deleteContact(id: string): Promise<void> {
 
 export async function contactsByTag(tagName: string): Promise<string[]> {
   return entityIdsWithTag(ENTITY, tagName);
+}
+
+/** Finds an existing contact that already has this phone number (on any of its 3 slots). */
+export async function findContactByPhone(
+  phone: string,
+  excludeId?: string,
+): Promise<{ id: string; name: string | null } | null> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<any>('SELECT id, name, phone1, phone2, phone3 FROM contacts');
+  for (const row of rows) {
+    if (excludeId && row.id === excludeId) continue;
+    for (const p of [row.phone1, row.phone2, row.phone3]) {
+      if (p && phoneNumbersMatch(p, phone)) return { id: row.id, name: row.name };
+    }
+  }
+  return null;
 }
 
 export async function getImportedPhoneContactIds(): Promise<Set<string>> {
