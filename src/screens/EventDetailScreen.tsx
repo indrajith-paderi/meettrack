@@ -1,7 +1,9 @@
 import React, { useCallback, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Appbar, Text, Chip, Divider, List, Button } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -15,6 +17,7 @@ import EmptyState from '../components/EmptyState';
 type Props = NativeStackScreenProps<RootStackParamList, 'EventDetail'>;
 
 export default function EventDetailScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { eventId } = route.params;
   const [event, setEvent] = useState<EventItem | null>(null);
   const [contact, setContact] = useState<Contact | null>(null);
@@ -35,12 +38,12 @@ export default function EventDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={event.title || 'Event'} />
         <Appbar.Action icon="pencil-outline" onPress={() => navigation.navigate('EventForm', { eventId })} />
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.body}>
+      </AppHeader>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}>
         {event.date ? (
           <Text variant="titleMedium" style={styles.date}>
             {dayjs(event.date).format('dddd, DD MMM YYYY')}

@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Appbar, Searchbar, List, FAB } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
@@ -23,9 +24,9 @@ export default function EventsListScreen({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.Content title="Events" />
-      </Appbar.Header>
+      </AppHeader>
       <Searchbar
         placeholder="Search events..."
         value={query}
@@ -34,6 +35,7 @@ export default function EventsListScreen({ navigation }: any) {
           load(t);
         }}
         style={styles.search}
+        elevation={0}
       />
       <FlatList
         data={events}
@@ -63,8 +65,8 @@ export default function EventsListScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
-  search: { marginHorizontal: 16, marginBottom: 8, borderRadius: 12 },
+  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: '#EEF1FB' },
   list: { paddingBottom: 96 },
-  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 12 },
+  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
   fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: '#2F5DE3' },
 });

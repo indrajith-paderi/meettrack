@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, FlatList, Linking } from 'react-native';
 import {
   Appbar,
@@ -11,6 +12,7 @@ import {
   Snackbar,
 } from 'react-native-paper';
 import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } from 'expo-contacts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, getImportedPhoneContactIds } from '../db/repositories/contacts';
@@ -29,6 +31,7 @@ interface PhoneContactRow {
 const FIELDS = [ContactField.GIVEN_NAME, ContactField.FAMILY_NAME, ContactField.PHONES, ContactField.EMAILS] as const;
 
 export default function ImportContactsScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [rows, setRows] = useState<PhoneContactRow[]>([]);
@@ -112,11 +115,11 @@ export default function ImportContactsScreen({ navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title="Import from contacts" />
         {rows.length > 0 ? <Appbar.Action icon="checkbox-multiple-outline" onPress={toggleSelectVisible} /> : null}
-      </Appbar.Header>
+      </AppHeader>
 
       {loading ? (
         <View style={styles.center}>
@@ -160,7 +163,7 @@ export default function ImportContactsScreen({ navigation }: Props) {
             )}
           />
           {selected.size > 0 ? (
-            <View style={styles.footer}>
+            <View style={[styles.footer, { bottom: 16 + insets.bottom }]}>
               <Button
                 mode="contained"
                 onPress={importSelected}

@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Appbar,
@@ -13,6 +14,7 @@ import {
   IconButton,
 } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -29,6 +31,7 @@ import { isSmallScreen, TIGHT_FONT_SCALE } from '../utils/responsive';
 type Props = NativeStackScreenProps<RootStackParamList, 'MeetingDetail'>;
 
 export default function MeetingDetailScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { meetingId } = route.params;
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [chain, setChain] = useState<Meeting[]>([]);
@@ -104,13 +107,13 @@ export default function MeetingDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Appbar.Header elevated>
+      <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={meeting.title || 'Meeting'} />
         <Appbar.Action icon="share-variant-outline" onPress={share} />
         <Appbar.Action icon="pencil-outline" onPress={() => navigation.navigate('MeetingForm', { meetingId })} />
-      </Appbar.Header>
-      <ScrollView contentContainerStyle={styles.body}>
+      </AppHeader>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}>
         <View style={styles.headerRow}>
           <StatusBadge status={meeting.status} />
           {meeting.mode ? (
