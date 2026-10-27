@@ -52,3 +52,7 @@ android/.gradle/
 android/local.properties
 *.keystore
 !debug.keystore
+/brag-output
+/brag-output-vertical
+/project-images-src
+/project-cover-src
