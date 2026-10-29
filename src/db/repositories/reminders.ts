@@ -33,18 +33,20 @@ export async function getRemindersBatch(meetingIds: string[]): Promise<Record<st
 /** Replaces all reminders for a meeting with this new set of offsets (minutes before). */
 export async function replaceReminders(meetingId: string, offsetsMinutes: number[]): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM meeting_reminders WHERE meeting_id = ?', meetingId);
-  const now = nowIso();
-  for (const offset of offsetsMinutes.slice(0, MAX_REMINDERS_PER_MEETING)) {
-    await db.runAsync(
-      'INSERT INTO meeting_reminders (id, meeting_id, offset_minutes, notification_id, created_at) VALUES (?, ?, ?, ?, ?)',
-      newId(),
-      meetingId,
-      offset,
-      null,
-      now,
-    );
-  }
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM meeting_reminders WHERE meeting_id = ?', meetingId);
+    const now = nowIso();
+    for (const offset of offsetsMinutes.slice(0, MAX_REMINDERS_PER_MEETING)) {
+      await db.runAsync(
+        'INSERT INTO meeting_reminders (id, meeting_id, offset_minutes, notification_id, created_at) VALUES (?, ?, ?, ?, ?)',
+        newId(),
+        meetingId,
+        offset,
+        null,
+        now,
+      );
+    }
+  });
 }
 
 export async function setReminderNotificationId(reminderId: string, notificationId: string | null): Promise<void> {

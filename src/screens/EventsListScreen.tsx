@@ -6,10 +6,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import dayjs from 'dayjs';
 import { EventItem } from '../models/types';
 import { listEvents } from '../db/repositories/events';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
 
 export default function EventsListScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [events, setEvents] = useState<EventItem[]>([]);
 
   const load = useCallback(async (q?: string) => {
@@ -18,8 +20,8 @@ export default function EventsListScreen({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      load(query);
-    }, [load, query]),
+      load(debouncedQuery);
+    }, [load, debouncedQuery]),
   );
 
   return (
@@ -30,10 +32,7 @@ export default function EventsListScreen({ navigation }: any) {
       <Searchbar
         placeholder="Search events..."
         value={query}
-        onChangeText={(t) => {
-          setQuery(t);
-          load(t);
-        }}
+        onChangeText={setQuery}
         style={styles.search}
         elevation={0}
       />

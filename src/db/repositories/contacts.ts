@@ -1,7 +1,7 @@
 import { getDb, newId, nowIso } from '../client';
 import { Contact } from '../../models/types';
 import { getEntityTags, getEntityTagsBatch, setEntityTags, entityIdsWithTag } from './tags';
-import { phoneNumbersMatch } from '../../utils/phone';
+import { phoneDigits, phoneNumbersMatch } from '../../utils/phone';
 
 const ENTITY = 'contact';
 
@@ -37,28 +37,33 @@ export async function createContact(input: ContactInput): Promise<Contact> {
   const db = await getDb();
   const id = newId();
   const now = nowIso();
-  await db.runAsync(
-    `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    id,
-    input.name ?? null,
-    input.position ?? null,
-    input.place ?? null,
-    input.phone1 ?? null,
-    input.phone2 ?? null,
-    input.phone3 ?? null,
-    input.phoneTag1 ?? null,
-    input.phoneTag2 ?? null,
-    input.phoneTag3 ?? null,
-    input.email ?? null,
-    input.lat ?? null,
-    input.lng ?? null,
-    input.photoUri ?? null,
-    input.phoneContactId ?? null,
-    now,
-    now,
-  );
-  if (input.tags?.length) await setEntityTags(ENTITY, id, input.tags);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, phone1_digits, phone2_digits, phone3_digits, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      input.name ?? null,
+      input.position ?? null,
+      input.place ?? null,
+      input.phone1 ?? null,
+      input.phone2 ?? null,
+      input.phone3 ?? null,
+      input.phoneTag1 ?? null,
+      input.phoneTag2 ?? null,
+      input.phoneTag3 ?? null,
+      input.email ?? null,
+      input.lat ?? null,
+      input.lng ?? null,
+      input.photoUri ?? null,
+      input.phoneContactId ?? null,
+      input.phone1 ? phoneDigits(input.phone1) : null,
+      input.phone2 ? phoneDigits(input.phone2) : null,
+      input.phone3 ? phoneDigits(input.phone3) : null,
+      now,
+      now,
+    );
+    if (input.tags?.length) await setEntityTags(ENTITY, id, input.tags);
+  });
   return (await getContact(id))!;
 }
 
@@ -67,33 +72,40 @@ export async function updateContact(id: string, input: ContactInput): Promise<Co
   const existing = await getContact(id);
   if (!existing) return null;
   const merged = { ...existing, ...input };
-  await db.runAsync(
-    `UPDATE contacts SET name=?, position=?, place=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, phone_contact_id=?, updated_at=? WHERE id=?`,
-    merged.name ?? null,
-    merged.position ?? null,
-    merged.place ?? null,
-    merged.phone1 ?? null,
-    merged.phone2 ?? null,
-    merged.phone3 ?? null,
-    merged.phoneTag1 ?? null,
-    merged.phoneTag2 ?? null,
-    merged.phoneTag3 ?? null,
-    merged.email ?? null,
-    merged.lat ?? null,
-    merged.lng ?? null,
-    merged.photoUri ?? null,
-    merged.phoneContactId ?? null,
-    nowIso(),
-    id,
-  );
-  if (input.tags) await setEntityTags(ENTITY, id, input.tags);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `UPDATE contacts SET name=?, position=?, place=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, phone_contact_id=?, phone1_digits=?, phone2_digits=?, phone3_digits=?, updated_at=? WHERE id=?`,
+      merged.name ?? null,
+      merged.position ?? null,
+      merged.place ?? null,
+      merged.phone1 ?? null,
+      merged.phone2 ?? null,
+      merged.phone3 ?? null,
+      merged.phoneTag1 ?? null,
+      merged.phoneTag2 ?? null,
+      merged.phoneTag3 ?? null,
+      merged.email ?? null,
+      merged.lat ?? null,
+      merged.lng ?? null,
+      merged.photoUri ?? null,
+      merged.phoneContactId ?? null,
+      merged.phone1 ? phoneDigits(merged.phone1) : null,
+      merged.phone2 ? phoneDigits(merged.phone2) : null,
+      merged.phone3 ? phoneDigits(merged.phone3) : null,
+      nowIso(),
+      id,
+    );
+    if (input.tags) await setEntityTags(ENTITY, id, input.tags);
+  });
   return getContact(id);
 }
 
 export async function deleteContact(id: string): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM contacts WHERE id = ?', id);
-  await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM contacts WHERE id = ?', id);
+    await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
+  });
 }
 
 export async function contactsByTag(tagName: string): Promise<string[]> {
@@ -106,6 +118,21 @@ export async function findContactByPhone(
   excludeId?: string,
 ): Promise<{ id: string; name: string | null } | null> {
   const db = await getDb();
+  const digits = phoneDigits(phone);
+  if (digits) {
+    // Common case: the number was saved in the same format. phone1/2/3_digits are
+    // indexed, so this is a point lookup instead of a full-table scan.
+    const exact = await db.getAllAsync<any>(
+      `SELECT id, name FROM contacts WHERE phone1_digits = ? OR phone2_digits = ? OR phone3_digits = ?`,
+      digits,
+      digits,
+      digits,
+    );
+    const hit = exact.find((row) => !excludeId || row.id !== excludeId);
+    if (hit) return { id: hit.id, name: hit.name };
+  }
+  // Rare case: the same number saved with/without a country code prefix. That's a
+  // variable-length suffix match no index can serve, so fall back to a full scan.
   const rows = await db.getAllAsync<any>('SELECT id, name, phone1, phone2, phone3 FROM contacts');
   for (const row of rows) {
     if (excludeId && row.id === excludeId) continue;

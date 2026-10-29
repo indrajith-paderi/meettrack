@@ -68,14 +68,26 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
 
 export async function getMeetingChain(id: string): Promise<Meeting[]> {
   // Walks backward through parentMeetingId to build the full chain, oldest first.
-  const chain: Meeting[] = [];
-  let current = await getMeeting(id);
-  while (current) {
-    chain.unshift(current);
-    if (!current.parentMeetingId) break;
-    current = await getMeeting(current.parentMeetingId);
-  }
-  return chain;
+  // Done as one recursive CTE plus two batched tag/reminder fetches, instead of
+  // walking hop-by-hop and re-querying each meeting's row/tags/reminders individually.
+  const db = await getDb();
+  const rows = await db.getAllAsync<any>(
+    `WITH RECURSIVE chain(id, depth) AS (
+       SELECT id, 0 FROM meetings WHERE id = ?
+       UNION ALL
+       SELECT m.parent_meeting_id, chain.depth + 1
+       FROM meetings m JOIN chain ON m.id = chain.id
+       WHERE m.parent_meeting_id IS NOT NULL
+     )
+     SELECT meetings.* FROM meetings JOIN chain ON meetings.id = chain.id
+     ORDER BY chain.depth DESC`,
+    id,
+  );
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+  const tagMap = await getEntityTagsBatch(ENTITY, ids);
+  const reminderMap = await getRemindersBatch(ids);
+  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? [], reminderMap[r.id] ?? []));
 }
 
 export async function getUpcomingMeetings(limit = 50): Promise<Meeting[]> {
@@ -94,23 +106,25 @@ export async function createMeeting(input: MeetingInput): Promise<Meeting> {
   const db = await getDb();
   const id = newId();
   const now = nowIso();
-  await db.runAsync(
-    `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    id,
-    input.title ?? null,
-    input.eventId ?? null,
-    input.contactId ?? null,
-    input.datetime ?? null,
-    input.place ?? null,
-    (input.mode as MeetingMode) ?? null,
-    input.status ?? 'scheduled',
-    input.parentMeetingId ?? null,
-    JSON.stringify(input.attendees ?? []),
-    now,
-    now,
-  );
-  if (input.tags?.length) await setEntityTags(ENTITY, id, input.tags);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      input.title ?? null,
+      input.eventId ?? null,
+      input.contactId ?? null,
+      input.datetime ?? null,
+      input.place ?? null,
+      (input.mode as MeetingMode) ?? null,
+      input.status ?? 'scheduled',
+      input.parentMeetingId ?? null,
+      JSON.stringify(input.attendees ?? []),
+      now,
+      now,
+    );
+    if (input.tags?.length) await setEntityTags(ENTITY, id, input.tags);
+  });
   return (await getMeeting(id))!;
 }
 
@@ -119,21 +133,23 @@ export async function updateMeeting(id: string, input: MeetingInput): Promise<Me
   const existing = await getMeeting(id);
   if (!existing) return null;
   const merged = { ...existing, ...input };
-  await db.runAsync(
-    `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, updated_at=? WHERE id=?`,
-    merged.title ?? null,
-    merged.eventId ?? null,
-    merged.contactId ?? null,
-    merged.datetime ?? null,
-    merged.place ?? null,
-    merged.mode ?? null,
-    merged.status ?? 'scheduled',
-    merged.parentMeetingId ?? null,
-    JSON.stringify(input.attendees ?? merged.attendees ?? []),
-    nowIso(),
-    id,
-  );
-  if (input.tags) await setEntityTags(ENTITY, id, input.tags);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, updated_at=? WHERE id=?`,
+      merged.title ?? null,
+      merged.eventId ?? null,
+      merged.contactId ?? null,
+      merged.datetime ?? null,
+      merged.place ?? null,
+      merged.mode ?? null,
+      merged.status ?? 'scheduled',
+      merged.parentMeetingId ?? null,
+      JSON.stringify(input.attendees ?? merged.attendees ?? []),
+      nowIso(),
+      id,
+    );
+    if (input.tags) await setEntityTags(ENTITY, id, input.tags);
+  });
   return getMeeting(id);
 }
 
@@ -169,10 +185,14 @@ export async function closeMeeting(
 
 export async function deleteMeeting(id: string): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM meetings WHERE id = ?', id);
-  await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
-  await db.runAsync('DELETE FROM meeting_notes WHERE meeting_id = ?', id);
-  await db.runAsync('DELETE FROM meeting_reminders WHERE meeting_id = ?', id);
+  await db.withTransactionAsync(async () => {
+    // meeting_notes and meeting_reminders both declare ON DELETE CASCADE on
+    // meeting_id (and PRAGMA foreign_keys is on), so deleting the meeting row
+    // already removes them; entity_tags has no FK to meetings, so that one still
+    // needs an explicit delete.
+    await db.runAsync('DELETE FROM meetings WHERE id = ?', id);
+    await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
+  });
 }
 
 function rowToMeeting(row: any, tags: string[], reminders: MeetingReminder[]): Meeting {

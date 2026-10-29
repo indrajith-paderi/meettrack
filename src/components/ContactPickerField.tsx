@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { Portal, Modal, List, Searchbar, Avatar } from 'react-native-paper';
 import { Contact } from '../models/types';
 import { listContacts, getContact } from '../db/repositories/contacts';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
 
@@ -15,6 +16,7 @@ interface Props {
 export default function ContactPickerField({ label, contactId, onChange }: Props) {
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [results, setResults] = useState<Contact[]>([]);
   const [selected, setSelected] = useState<Contact | null>(null);
 
@@ -24,8 +26,8 @@ export default function ContactPickerField({ label, contactId, onChange }: Props
   }, [contactId]);
 
   useEffect(() => {
-    if (visible) listContacts(query).then(setResults);
-  }, [visible, query]);
+    if (visible) listContacts(debouncedQuery).then(setResults);
+  }, [visible, debouncedQuery]);
 
   return (
     <View>

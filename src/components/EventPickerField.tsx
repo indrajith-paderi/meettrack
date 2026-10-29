@@ -4,6 +4,7 @@ import { Portal, Modal, List, Searchbar } from 'react-native-paper';
 import dayjs from 'dayjs';
 import { EventItem } from '../models/types';
 import { listEvents, getEvent } from '../db/repositories/events';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
 
@@ -16,6 +17,7 @@ interface Props {
 export default function EventPickerField({ label, eventId, onChange }: Props) {
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [results, setResults] = useState<EventItem[]>([]);
   const [selected, setSelected] = useState<EventItem | null>(null);
 
@@ -25,8 +27,8 @@ export default function EventPickerField({ label, eventId, onChange }: Props) {
   }, [eventId]);
 
   useEffect(() => {
-    if (visible) listEvents(query).then(setResults);
-  }, [visible, query]);
+    if (visible) listEvents(debouncedQuery).then(setResults);
+  }, [visible, debouncedQuery]);
 
   return (
     <View>

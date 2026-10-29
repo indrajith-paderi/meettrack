@@ -7,12 +7,14 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Contact } from '../models/types';
 import { listContacts } from '../db/repositories/contacts';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
 
 type Props = NativeStackScreenProps<RootStackParamList, never>;
 
 export default function ContactsListScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [contacts, setContacts] = useState<Contact[]>([]);
 
   const load = useCallback(async (q?: string) => {
@@ -23,9 +25,9 @@ export default function ContactsListScreen({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      load(query);
+      load(debouncedQuery);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [query]),
+    }, [debouncedQuery]),
   );
 
   return (
@@ -37,10 +39,7 @@ export default function ContactsListScreen({ navigation }: any) {
       <Searchbar
         placeholder="Search name, place, position..."
         value={query}
-        onChangeText={(t) => {
-          setQuery(t);
-          load(t);
-        }}
+        onChangeText={setQuery}
         style={styles.search}
         elevation={0}
       />

@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { Chip, TextInput, IconButton, Portal, Modal, List, Searchbar, Avatar, Text } from 'react-native-paper';
 import { Attendee, Contact } from '../models/types';
 import { listContacts } from '../db/repositories/contacts';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from './EmptyState';
 
 interface Props {
@@ -14,11 +15,12 @@ export default function AttendeesEditor({ attendees, onChange }: Props) {
   const [draft, setDraft] = useState('');
   const [pickerVisible, setPickerVisible] = useState(false);
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
   const [results, setResults] = useState<Contact[]>([]);
 
   useEffect(() => {
-    if (pickerVisible) listContacts(query).then(setResults);
-  }, [pickerVisible, query]);
+    if (pickerVisible) listContacts(debouncedQuery).then(setResults);
+  }, [pickerVisible, debouncedQuery]);
 
   const addFreeText = () => {
     const name = draft.trim();

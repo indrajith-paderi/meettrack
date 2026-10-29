@@ -43,11 +43,17 @@ CREATE TABLE IF NOT EXISTS contacts (
   lng REAL,
   photo_uri TEXT,
   phone_contact_id TEXT,
+  phone1_digits TEXT,
+  phone2_digits TEXT,
+  phone3_digits TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_contacts_name ON contacts(name);
 CREATE INDEX IF NOT EXISTS idx_contacts_phone_contact_id ON contacts(phone_contact_id);
+CREATE INDEX IF NOT EXISTS idx_contacts_phone1_digits ON contacts(phone1_digits);
+CREATE INDEX IF NOT EXISTS idx_contacts_phone2_digits ON contacts(phone2_digits);
+CREATE INDEX IF NOT EXISTS idx_contacts_phone3_digits ON contacts(phone3_digits);
 
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,
@@ -60,6 +66,7 @@ CREATE TABLE IF NOT EXISTS events (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
+CREATE INDEX IF NOT EXISTS idx_events_contact ON events(contact_id);
 
 CREATE TABLE IF NOT EXISTS meetings (
   id TEXT PRIMARY KEY,
@@ -80,6 +87,8 @@ CREATE TABLE IF NOT EXISTS meetings (
 CREATE INDEX IF NOT EXISTS idx_meetings_datetime ON meetings(datetime);
 CREATE INDEX IF NOT EXISTS idx_meetings_status ON meetings(status);
 CREATE INDEX IF NOT EXISTS idx_meetings_parent ON meetings(parent_meeting_id);
+CREATE INDEX IF NOT EXISTS idx_meetings_contact ON meetings(contact_id);
+CREATE INDEX IF NOT EXISTS idx_meetings_event ON meetings(event_id);
 
 CREATE TABLE IF NOT EXISTS meeting_notes (
   id TEXT PRIMARY KEY,
