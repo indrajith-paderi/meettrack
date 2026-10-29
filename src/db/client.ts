@@ -28,6 +28,27 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
       await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
     }
   }
+  await migrateLegacyReminders(db);
+}
+
+// Meetings used to carry a single reminder_minutes_before column. Reminders are now
+// rows in meeting_reminders (up to 3 per meeting), so move any old value over once.
+async function migrateLegacyReminders(db: SQLite.SQLiteDatabase): Promise<void> {
+  const legacy = await db.getAllAsync<any>(
+    `SELECT id, reminder_minutes_before, notification_id FROM meetings
+     WHERE reminder_minutes_before IS NOT NULL
+     AND id NOT IN (SELECT DISTINCT meeting_id FROM meeting_reminders)`,
+  );
+  for (const row of legacy) {
+    await db.runAsync(
+      'INSERT INTO meeting_reminders (id, meeting_id, offset_minutes, notification_id, created_at) VALUES (?, ?, ?, ?, ?)',
+      newId(),
+      row.id,
+      row.reminder_minutes_before,
+      row.notification_id,
+      nowIso(),
+    );
+  }
 }
 
 export function newId(): string {

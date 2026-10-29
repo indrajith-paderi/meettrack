@@ -90,4 +90,13 @@ CREATE TABLE IF NOT EXISTS meeting_notes (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_meeting_notes_meeting ON meeting_notes(meeting_id);
+
+CREATE TABLE IF NOT EXISTS meeting_reminders (
+  id TEXT PRIMARY KEY,
+  meeting_id TEXT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+  offset_minutes INTEGER NOT NULL,
+  notification_id TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_meeting_reminders_meeting ON meeting_reminders(meeting_id);
 `;

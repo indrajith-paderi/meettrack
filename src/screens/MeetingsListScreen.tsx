@@ -11,6 +11,12 @@ import EmptyState from '../components/EmptyState';
 import ContactPickerField from '../components/ContactPickerField';
 import EventPickerField from '../components/EventPickerField';
 
+const MODE_ICONS: Record<'online' | 'offline' | 'call', string> = {
+  online: 'video-outline',
+  offline: 'map-marker-outline',
+  call: 'phone-outline',
+};
+
 const FILTERS: Array<{ label: string; value: MeetingStatus | 'all' }> = [
   { label: 'All', value: 'all' },
   { label: 'Scheduled', value: 'scheduled' },
@@ -112,7 +118,7 @@ export default function MeetingsListScreen({ navigation }: any) {
               .join(' · ')}
             titleNumberOfLines={1}
             descriptionNumberOfLines={1}
-            left={() => <List.Icon icon={item.mode === 'online' ? 'video-outline' : 'map-marker-outline'} />}
+            left={() => <List.Icon icon={item.mode ? MODE_ICONS[item.mode] : 'calendar-blank-outline'} />}
             right={() => <StatusBadge status={item.status} />}
             onPress={() => navigation.navigate('MeetingDetail', { meetingId: item.id })}
             style={styles.item}

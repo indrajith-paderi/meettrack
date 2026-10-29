@@ -5,7 +5,7 @@ import { MainTabParamList } from './types';
 import MeetingsListScreen from '../screens/MeetingsListScreen';
 import ContactsListScreen from '../screens/ContactsListScreen';
 import EventsListScreen from '../screens/EventsListScreen';
-import SummaryScreen from '../screens/SummaryScreen';
+import TodayScreen from '../screens/TodayScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -35,9 +35,9 @@ export default function MainTabs() {
         options={{ title: 'Contacts', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="account-group-outline" color={color} size={size} /> }}
       />
       <Tab.Screen
-        name="SummaryTab"
-        component={SummaryScreen}
-        options={{ title: 'Summary', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="chart-box-outline" color={color} size={size} /> }}
+        name="TodayTab"
+        component={TodayScreen}
+        options={{ title: 'Today', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="calendar-today" color={color} size={size} /> }}
       />
       <Tab.Screen
         name="ProfileTab"

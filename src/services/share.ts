@@ -1,7 +1,7 @@
 import { Linking, Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Meeting, MeetingNote, Contact, SummaryStats } from '../models/types';
+import { Meeting, MeetingNote, Contact, MeetingStatus } from '../models/types';
 import dayjs from 'dayjs';
 
 /** Opens WhatsApp directly with the text pre-filled (works even without a specific contact). */
@@ -60,19 +60,37 @@ export function buildMeetingShareText(
   return lines.join('\n');
 }
 
-export function buildSummaryShareText(stats: SummaryStats): string {
+const STATUS_LABELS: Record<MeetingStatus, string> = {
+  scheduled: 'Scheduled',
+  closed: 'Closed',
+  rescheduled: 'Rescheduled',
+  followup: 'Follow-up',
+};
+
+/** Builds a WhatsApp-friendly rundown of just today's schedule: how many meetings, their
+ * statuses, and the details of each one. Nothing from other days is included. */
+export function buildTodayScheduleShareText(meetings: Meeting[]): string {
   const lines: string[] = [];
-  lines.push('*MeetTrack Summary*');
-  lines.push(dayjs().format('DD MMM YYYY'));
+  lines.push('*My schedule today*');
+  lines.push(dayjs().format('dddd, DD MMM YYYY'));
   lines.push('');
-  lines.push(`Events: ${stats.totalEvents}`);
-  lines.push(`Meetings: ${stats.totalMeetings}`);
-  lines.push(`  Scheduled: ${stats.meetingsByStatus.scheduled}`);
-  lines.push(`  Closed: ${stats.meetingsByStatus.closed}`);
-  lines.push(`  Rescheduled: ${stats.meetingsByStatus.rescheduled}`);
-  lines.push(`  Follow-up: ${stats.meetingsByStatus.followup}`);
-  lines.push(`Notes recorded: ${stats.totalNotes}`);
-  lines.push(`Resolutions: ${stats.totalResolutions}`);
-  lines.push(`Upcoming follow-ups: ${stats.upcomingFollowups}`);
+  lines.push(`Meetings today: ${meetings.length}`);
+
+  if (meetings.length) {
+    const byStatus: Partial<Record<MeetingStatus, number>> = {};
+    for (const m of meetings) byStatus[m.status] = (byStatus[m.status] ?? 0) + 1;
+    for (const [status, count] of Object.entries(byStatus)) {
+      lines.push(`  ${STATUS_LABELS[status as MeetingStatus]}: ${count}`);
+    }
+
+    lines.push('');
+    lines.push('*Details*');
+    for (const m of meetings) {
+      const timeLabel = m.datetime ? dayjs(m.datetime).format('hh:mm A') : 'No time set';
+      const where = [m.place, m.mode ? `(${m.mode})` : null].filter(Boolean).join(' ');
+      lines.push(`- ${timeLabel} · ${m.title || 'Meeting'} · ${STATUS_LABELS[m.status]}${where ? ` · ${where}` : ''}`);
+    }
+  }
+
   return lines.join('\n');
 }

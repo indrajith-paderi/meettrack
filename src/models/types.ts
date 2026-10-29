@@ -2,7 +2,8 @@
 // this app never blocks the user with "required field" validation.
 
 export type MeetingStatus = 'scheduled' | 'closed' | 'rescheduled' | 'followup';
-export type MeetingMode = 'online' | 'offline' | null;
+export type MeetingMode = 'online' | 'offline' | 'call' | null;
+export type ReminderUnit = 'minutes' | 'hours' | 'days';
 
 export interface Profile {
   id: number;
@@ -51,6 +52,14 @@ export interface Attendee {
   name: string; // free text allowed even without a saved contact
 }
 
+export interface MeetingReminder {
+  id: string;
+  meetingId: string;
+  offsetMinutes: number; // minutes before the meeting's datetime
+  notificationId: string | null;
+  createdAt: string;
+}
+
 export interface Meeting {
   id: string;
   title: string | null;
@@ -63,8 +72,7 @@ export interface Meeting {
   parentMeetingId: string | null; // chain reference to previous meeting
   attendees: Attendee[];
   tags: string[];
-  reminderMinutesBefore: number | null;
-  notificationId: string | null;
+  reminders: MeetingReminder[]; // up to 3, each with its own offset
   createdAt: string;
   updatedAt: string;
 }
@@ -82,13 +90,4 @@ export interface Tag {
   id: string;
   name: string;
   color: string | null;
-}
-
-export interface SummaryStats {
-  totalEvents: number;
-  totalMeetings: number;
-  meetingsByStatus: Record<MeetingStatus, number>;
-  totalNotes: number;
-  totalResolutions: number;
-  upcomingFollowups: number;
 }

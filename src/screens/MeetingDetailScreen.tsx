@@ -23,12 +23,18 @@ import { closeMeeting, getMeeting, getMeetingChain } from '../db/repositories/me
 import { addNote, listNotesForMeeting } from '../db/repositories/notes';
 import { getContact } from '../db/repositories/contacts';
 import { scheduleMeetingReminder, cancelMeetingReminder } from '../services/notifications';
-import { shareTextToWhatsApp, buildMeetingShareText } from '../services/share';
+import { shareTextGeneric, buildMeetingShareText } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
 import DateTimeField from '../components/DateTimeField';
 import { isSmallScreen, TIGHT_FONT_SCALE } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MeetingDetail'>;
+
+const MODE_ICONS: Record<'online' | 'offline' | 'call', string> = {
+  online: 'video-outline',
+  offline: 'map-marker-outline',
+  call: 'phone-outline',
+};
 
 export default function MeetingDetailScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
@@ -100,7 +106,7 @@ export default function MeetingDetailScreen({ route, navigation }: Props) {
 
   const share = async () => {
     const text = buildMeetingShareText(meeting, notes, contact);
-    await shareTextToWhatsApp(text);
+    await shareTextGeneric(text);
   };
 
   const isActive = meeting.status === 'scheduled';
@@ -117,7 +123,7 @@ export default function MeetingDetailScreen({ route, navigation }: Props) {
         <View style={styles.headerRow}>
           <StatusBadge status={meeting.status} />
           {meeting.mode ? (
-            <Chip compact icon={meeting.mode === 'online' ? 'video-outline' : 'map-marker-outline'} style={styles.modeChip}>
+            <Chip compact icon={MODE_ICONS[meeting.mode]} style={styles.modeChip}>
               {meeting.mode}
             </Chip>
           ) : null}

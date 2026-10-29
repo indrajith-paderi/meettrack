@@ -21,6 +21,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
+import { shareBackupFile } from '../services/backup';
 import { moderateScale } from '../utils/responsive';
 import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
 import { RootStackParamList } from '../navigation/types';
@@ -40,6 +41,7 @@ export default function ProfileScreen() {
   const [email, setEmail] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [snackbar, setSnackbar] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     setName(profile?.name ?? '');
@@ -61,6 +63,17 @@ export default function ProfileScreen() {
     await refreshProfile();
     setEditing(false);
     setSnackbar('Profile saved');
+  };
+
+  const exportBackup = async () => {
+    setExporting(true);
+    try {
+      await shareBackupFile();
+    } catch {
+      setSnackbar('Could not create the backup file');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const cancelEdit = () => {
@@ -151,6 +164,26 @@ export default function ProfileScreen() {
         )}
 
         <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="titleMedium" style={styles.cardTitle}>Your data</Text>
+            <Text variant="bodySmall" style={styles.hint}>
+              Export everything (profile, contacts, events, meetings & notes) to one file. Keep it
+              somewhere safe, this is how you move to a new phone.
+            </Text>
+            <Button
+              mode="outlined"
+              icon="export-variant"
+              onPress={exportBackup}
+              loading={exporting}
+              disabled={exporting}
+              style={styles.exportBtn}
+            >
+              Export backup
+            </Button>
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card}>
           <Card.Content style={styles.aboutContent}>
             <Text variant="titleMedium" style={styles.appName}>{APP_NAME}</Text>
             <Text variant="bodySmall" style={styles.version}>Version {APP_VERSION}</Text>
@@ -192,6 +225,9 @@ const styles = StyleSheet.create({
   heroName: { fontWeight: '700', color: '#1C1E26' },
   heroSub: { marginTop: 4, color: '#6B7280' },
   card: { borderRadius: 16, marginBottom: 14 },
+  cardTitle: { marginBottom: 8 },
+  hint: { color: '#9AA3B5', marginBottom: 12 },
+  exportBtn: { borderRadius: 12 },
   field: { marginBottom: 12 },
   fieldLast: { marginBottom: 4 },
   editActions: { flexDirection: 'row', gap: 10, marginTop: 8 },

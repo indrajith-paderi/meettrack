@@ -1,22 +1,69 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Text, Button } from 'react-native-paper';
+import { Text, Button, TextInput, ActivityIndicator } from 'react-native-paper';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
+import { pickAndRestoreBackup } from '../services/backup';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
+type Mode = 'choose' | 'create';
 
 export default function WelcomeScreen({ navigation }: Props) {
   const { refreshProfile } = useApp();
+  const [mode, setMode] = useState<Mode>('choose');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [restoring, setRestoring] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const getStarted = async () => {
-    // A blank profile is enough to enter the app; details can be filled in from the Profile tab any time.
-    await saveProfile({});
+  const createProfile = async () => {
+    await saveProfile({ name: name || null, phone: phone || null, email: email || null });
     await refreshProfile();
   };
+
+  const restore = async () => {
+    setError(null);
+    setRestoring(true);
+    try {
+      const result = await pickAndRestoreBackup();
+      if (result.status === 'restored') {
+        await refreshProfile();
+      } else if (result.status === 'error') {
+        setError(result.message ?? 'Restore failed. Please try again.');
+      }
+    } catch (e: any) {
+      setError(e?.message ?? 'Restore failed. Please try again.');
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  if (mode === 'create') {
+    return (
+      <View style={styles.container}>
+        <KeyboardAwareScrollView contentContainerStyle={styles.formScroll} enableOnAndroid extraScrollHeight={24}>
+          <Text variant="headlineSmall" style={styles.formTitle}>Set up your profile</Text>
+          <Text variant="bodyMedium" style={styles.subtitle}>
+            This is just for you, it is never shared. You can always edit it later from the Profile tab.
+          </Text>
+          <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
+          <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
+          <TextInput mode="outlined" label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.field} />
+          <Button mode="contained" onPress={createProfile} style={styles.btn} contentStyle={styles.btnContent}>
+            Continue
+          </Button>
+          <Button mode="text" onPress={() => setMode('choose')} style={styles.backBtn}>
+            Back
+          </Button>
+        </KeyboardAwareScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -31,9 +78,23 @@ export default function WelcomeScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.actions}>
-        <Button mode="contained" onPress={getStarted} style={styles.btn} contentStyle={styles.btnContent}>
-          Get started
+        <Button mode="contained" onPress={() => setMode('create')} style={styles.btn} contentStyle={styles.btnContent}>
+          Create
         </Button>
+        <Button
+          mode="outlined"
+          onPress={restore}
+          style={styles.btn}
+          contentStyle={styles.btnContent}
+          disabled={restoring}
+        >
+          {restoring ? <ActivityIndicator /> : 'Proceed from Backup'}
+        </Button>
+        {error ? (
+          <Text variant="bodySmall" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
         <Text variant="bodySmall" style={styles.hint}>
           Everything stays on this device, nothing is sent anywhere.
         </Text>
@@ -51,4 +112,9 @@ const styles = StyleSheet.create({
   btn: { marginBottom: 12, borderRadius: 12 },
   btnContent: { height: 48 },
   hint: { color: '#9AA3B5', textAlign: 'center', marginTop: 4 },
+  error: { color: '#E64848', textAlign: 'center', marginTop: 4 },
+  formScroll: { padding: 24, paddingTop: 72, flexGrow: 1 },
+  formTitle: { fontWeight: '700' },
+  field: { marginTop: 16 },
+  backBtn: { marginTop: 4 },
 });

@@ -67,7 +67,7 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
           ) : null}
           {contact.phoneContactId ? (
             <Chip compact icon="cellphone-link" style={styles.syncedChip} textStyle={styles.syncedChipText}>
-              Synced with phone contacts
+              Imported from phone contacts
             </Chip>
           ) : null}
           {contact.tags.length ? (

@@ -15,7 +15,8 @@ import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { createContact, getImportedPhoneContactIds } from '../db/repositories/contacts';
+import { createContact, getImportedPhoneContactIds, listContacts } from '../db/repositories/contacts';
+import { syncImportedContacts } from '../services/phoneContactSync';
 import { isValidPhoneNumber } from '../utils/phone';
 import EmptyState from '../components/EmptyState';
 
@@ -39,6 +40,7 @@ export default function ImportContactsScreen({ navigation }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [importing, setImporting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [snackbar, setSnackbar] = useState<string | null>(null);
 
   useEffect(() => {
@@ -116,11 +118,36 @@ export default function ImportContactsScreen({ navigation }: Props) {
     }
   };
 
+  /** Pulls the latest name/phone/email from the phone into contacts already imported.
+   * Imported contacts never auto-sync on their own, this is the only way edits made on
+   * the phone after importing make their way into MeetTrack. */
+  const syncChanges = async () => {
+    setSyncing(true);
+    try {
+      const all = await listContacts();
+      const linked = all.filter((c) => c.phoneContactId);
+      const { updated, unlinked } = await syncImportedContacts(linked);
+      if (updated === 0 && unlinked === 0) {
+        setSnackbar('Already up to date');
+      } else {
+        const parts: string[] = [];
+        if (updated > 0) parts.push(`${updated} updated`);
+        if (unlinked > 0) parts.push(`${unlinked} unlinked (deleted on phone)`);
+        setSnackbar(parts.join(', '));
+      }
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title="Import from contacts" />
+        {!loading && !permissionDenied ? (
+          <Appbar.Action icon="sync" disabled={syncing} onPress={syncChanges} />
+        ) : null}
         {rows.length > 0 ? <Appbar.Action icon="checkbox-multiple-outline" onPress={toggleSelectVisible} /> : null}
       </AppHeader>
 
@@ -142,6 +169,10 @@ export default function ImportContactsScreen({ navigation }: Props) {
       ) : (
         <>
           <Searchbar placeholder="Search phone contacts..." value={query} onChangeText={setQuery} style={styles.search} elevation={0} />
+          <Text variant="bodySmall" style={styles.hint}>
+            Imported contacts are a snapshot, editing them here never changes your phone. Tap{' '}
+            <Text style={styles.hintIcon}>⟳</Text> to pull in new edits from the phone.
+          </Text>
           <FlatList
             data={filtered}
             keyExtractor={(item) => item.id}
@@ -193,6 +224,8 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   settingsBtn: { marginTop: 8, borderRadius: 12 },
   search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: '#EEF1FB' },
+  hint: { marginHorizontal: 16, marginBottom: 8, color: '#9AA3B5' },
+  hintIcon: { color: '#2F5DE3', fontWeight: '700' },
   list: { paddingBottom: 96 },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   importBtn: { borderRadius: 12 },

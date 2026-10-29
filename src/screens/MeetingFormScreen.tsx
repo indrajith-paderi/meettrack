@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createMeeting, deleteMeeting, getMeeting, updateMeeting } from '../db/repositories/meetings';
+import { replaceReminders } from '../db/repositories/reminders';
 import { scheduleMeetingReminder } from '../services/notifications';
 import { Attendee, MeetingMode } from '../models/types';
 import TagEditor from '../components/TagEditor';
@@ -13,6 +14,7 @@ import DateTimeField from '../components/DateTimeField';
 import ContactPickerField from '../components/ContactPickerField';
 import EventPickerField from '../components/EventPickerField';
 import AttendeesEditor from '../components/AttendeesEditor';
+import ReminderEditor, { ReminderDraft, draftsToOffsets, offsetMinutesToDraft } from '../components/ReminderEditor';
 import AppHeader from '../components/AppHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MeetingForm'>;
@@ -28,7 +30,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
   const [mode, setMode] = useState<MeetingMode>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [tags, setTags] = useState<string[]>([]);
-  const [reminder, setReminder] = useState('15');
+  const [reminders, setReminders] = useState<ReminderDraft[]>([{ amount: '15', unit: 'minutes' }]);
 
   useEffect(() => {
     if (!meetingId) return;
@@ -43,7 +45,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
       setMode(m.mode);
       setAttendees(m.attendees);
       setTags(m.tags);
-      setReminder(m.reminderMinutesBefore != null ? String(m.reminderMinutesBefore) : '15');
+      setReminders(m.reminders.length ? m.reminders.map((r) => offsetMinutesToDraft(r.offsetMinutes)) : []);
     })();
   }, [meetingId]);
 
@@ -57,11 +59,14 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
       mode,
       attendees,
       tags,
-      reminderMinutesBefore: reminder ? parseInt(reminder, 10) : null,
       ...(parentMeetingId ? { parentMeetingId } : {}),
     };
     const saved = meetingId ? await updateMeeting(meetingId, input) : await createMeeting(input);
-    if (saved) await scheduleMeetingReminder(saved);
+    if (saved) {
+      await replaceReminders(saved.id, draftsToOffsets(reminders));
+      const withReminders = await getMeeting(saved.id);
+      if (withReminders) await scheduleMeetingReminder(withReminders);
+    }
     navigation.goBack();
   };
 
@@ -106,6 +111,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
               buttons={[
                 { value: 'online', label: 'Online', icon: 'video-outline' },
                 { value: 'offline', label: 'Offline', icon: 'map-marker-outline' },
+                { value: 'call', label: 'Call', icon: 'phone-outline' },
               ]}
             />
             <TextInput
@@ -136,15 +142,14 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
 
         <Card style={styles.card}>
           <Card.Content>
-            <Text variant="labelLarge" style={styles.cardLabel}>Reminder & tags</Text>
-            <TextInput
-              mode="outlined"
-              label="Remind me (minutes before)"
-              value={reminder}
-              onChangeText={setReminder}
-              keyboardType="numeric"
-              style={styles.field}
-            />
+            <Text variant="labelLarge" style={styles.cardLabel}>Reminders</Text>
+            <ReminderEditor reminders={reminders} onChange={setReminders} />
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="labelLarge" style={styles.cardLabel}>Tags</Text>
             <TagEditor tags={tags} onChange={setTags} />
           </Card.Content>
         </Card>

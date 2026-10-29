@@ -3,12 +3,10 @@ import AppHeader from '../components/AppHeader';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Appbar, Searchbar, List, Avatar, FAB, Chip } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
-import { addContactsChangeListener } from 'expo-contacts';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Contact } from '../models/types';
 import { listContacts } from '../db/repositories/contacts';
-import { pullPhoneChanges } from '../services/phoneContactSync';
 import EmptyState from '../components/EmptyState';
 
 type Props = NativeStackScreenProps<RootStackParamList, never>;
@@ -23,19 +21,9 @@ export default function ContactsListScreen({ navigation }: any) {
     return data;
   }, []);
 
-  const syncFromPhone = useCallback(async (q?: string) => {
-    const data = await load(q);
-    const linked = data.filter((c) => c.phoneContactId);
-    if (linked.length === 0) return;
-    const { updated, unlinked } = await pullPhoneChanges(linked);
-    if (updated > 0 || unlinked > 0) load(q);
-  }, [load]);
-
   useFocusEffect(
     useCallback(() => {
-      syncFromPhone(query);
-      const sub = addContactsChangeListener(() => syncFromPhone(query));
-      return () => sub.remove();
+      load(query);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [query]),
   );

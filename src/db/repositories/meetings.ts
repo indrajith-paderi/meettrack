@@ -1,11 +1,12 @@
 import { getDb, newId, nowIso } from '../client';
-import { Attendee, Meeting, MeetingMode, MeetingStatus } from '../../models/types';
+import { Attendee, Meeting, MeetingMode, MeetingReminder, MeetingStatus } from '../../models/types';
 import { getEntityTags, getEntityTagsBatch, setEntityTags } from './tags';
+import { getRemindersBatch, getRemindersForMeeting, replaceReminders } from './reminders';
 
 const ENTITY = 'meeting';
 
 export type MeetingInput = Partial<
-  Omit<Meeting, 'id' | 'createdAt' | 'updatedAt' | 'tags' | 'attendees'>
+  Omit<Meeting, 'id' | 'createdAt' | 'updatedAt' | 'tags' | 'attendees' | 'reminders'>
 > & {
   tags?: string[];
   attendees?: Attendee[];
@@ -16,6 +17,8 @@ export async function listMeetings(opts?: {
   eventId?: string;
   contactId?: string;
   search?: string;
+  datetimeFrom?: string;
+  datetimeTo?: string;
 }): Promise<Meeting[]> {
   const db = await getDb();
   const clauses: string[] = [];
@@ -36,13 +39,22 @@ export async function listMeetings(opts?: {
     clauses.push('(title LIKE ? OR place LIKE ?)');
     params.push(`%${opts.search}%`, `%${opts.search}%`);
   }
+  if (opts?.datetimeFrom) {
+    clauses.push('datetime >= ?');
+    params.push(opts.datetimeFrom);
+  }
+  if (opts?.datetimeTo) {
+    clauses.push('datetime < ?');
+    params.push(opts.datetimeTo);
+  }
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const rows = await db.getAllAsync<any>(
     `SELECT * FROM meetings ${where} ORDER BY datetime DESC`,
     ...params,
   );
   const tagMap = await getEntityTagsBatch(ENTITY, rows.map((r) => r.id));
-  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? []));
+  const reminderMap = await getRemindersBatch(rows.map((r) => r.id));
+  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? [], reminderMap[r.id] ?? []));
 }
 
 export async function getMeeting(id: string): Promise<Meeting | null> {
@@ -50,7 +62,8 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
   const row = await db.getFirstAsync<any>('SELECT * FROM meetings WHERE id = ?', id);
   if (!row) return null;
   const tags = await getEntityTags(ENTITY, id);
-  return rowToMeeting(row, tags);
+  const reminders = await getRemindersForMeeting(id);
+  return rowToMeeting(row, tags, reminders);
 }
 
 export async function getMeetingChain(id: string): Promise<Meeting[]> {
@@ -73,7 +86,8 @@ export async function getUpcomingMeetings(limit = 50): Promise<Meeting[]> {
     limit,
   );
   const tagMap = await getEntityTagsBatch(ENTITY, rows.map((r) => r.id));
-  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? []));
+  const reminderMap = await getRemindersBatch(rows.map((r) => r.id));
+  return rows.map((r) => rowToMeeting(r, tagMap[r.id] ?? [], reminderMap[r.id] ?? []));
 }
 
 export async function createMeeting(input: MeetingInput): Promise<Meeting> {
@@ -81,8 +95,8 @@ export async function createMeeting(input: MeetingInput): Promise<Meeting> {
   const id = newId();
   const now = nowIso();
   await db.runAsync(
-    `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, reminder_minutes_before, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     input.title ?? null,
     input.eventId ?? null,
@@ -93,7 +107,6 @@ export async function createMeeting(input: MeetingInput): Promise<Meeting> {
     input.status ?? 'scheduled',
     input.parentMeetingId ?? null,
     JSON.stringify(input.attendees ?? []),
-    input.reminderMinutesBefore ?? null,
     now,
     now,
   );
@@ -107,7 +120,7 @@ export async function updateMeeting(id: string, input: MeetingInput): Promise<Me
   if (!existing) return null;
   const merged = { ...existing, ...input };
   await db.runAsync(
-    `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, reminder_minutes_before=?, updated_at=? WHERE id=?`,
+    `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, updated_at=? WHERE id=?`,
     merged.title ?? null,
     merged.eventId ?? null,
     merged.contactId ?? null,
@@ -117,17 +130,11 @@ export async function updateMeeting(id: string, input: MeetingInput): Promise<Me
     merged.status ?? 'scheduled',
     merged.parentMeetingId ?? null,
     JSON.stringify(input.attendees ?? merged.attendees ?? []),
-    merged.reminderMinutesBefore ?? null,
     nowIso(),
     id,
   );
   if (input.tags) await setEntityTags(ENTITY, id, input.tags);
   return getMeeting(id);
-}
-
-export async function setMeetingNotificationId(id: string, notificationId: string | null) {
-  const db = await getDb();
-  await db.runAsync('UPDATE meetings SET notification_id = ? WHERE id = ?', notificationId, id);
 }
 
 /** Closes a meeting, optionally creating a follow-up/rescheduled child meeting chained to it. */
@@ -152,6 +159,10 @@ export async function closeMeeting(
       parentMeetingId: meeting.id,
       status: 'scheduled',
     });
+    if (meeting.reminders.length) {
+      await replaceReminders(next.id, meeting.reminders.map((r) => r.offsetMinutes));
+      next = await getMeeting(next.id);
+    }
   }
   return { meeting, next };
 }
@@ -161,9 +172,10 @@ export async function deleteMeeting(id: string): Promise<void> {
   await db.runAsync('DELETE FROM meetings WHERE id = ?', id);
   await db.runAsync('DELETE FROM entity_tags WHERE entity_type = ? AND entity_id = ?', ENTITY, id);
   await db.runAsync('DELETE FROM meeting_notes WHERE meeting_id = ?', id);
+  await db.runAsync('DELETE FROM meeting_reminders WHERE meeting_id = ?', id);
 }
 
-function rowToMeeting(row: any, tags: string[]): Meeting {
+function rowToMeeting(row: any, tags: string[], reminders: MeetingReminder[]): Meeting {
   let attendees: Attendee[] = [];
   try {
     attendees = row.attendees_json ? JSON.parse(row.attendees_json) : [];
@@ -182,8 +194,7 @@ function rowToMeeting(row: any, tags: string[]): Meeting {
     parentMeetingId: row.parent_meeting_id,
     attendees,
     tags,
-    reminderMinutesBefore: row.reminder_minutes_before,
-    notificationId: row.notification_id,
+    reminders,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

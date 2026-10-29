@@ -9,7 +9,6 @@ import * as Location from 'expo-location';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, deleteContact, findContactByPhone, getContact, updateContact } from '../db/repositories/contacts';
-import { createOnPhone, deleteFromPhone, pushToPhone } from '../services/phoneContactSync';
 import TagEditor from '../components/TagEditor';
 import { moderateScale } from '../utils/responsive';
 import { isValidPhoneNumber } from '../utils/phone';
@@ -35,7 +34,6 @@ export default function ContactFormScreen({ route, navigation }: Props) {
   const [lng, setLng] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
-  const [phoneContactId, setPhoneContactId] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -58,7 +56,6 @@ export default function ContactFormScreen({ route, navigation }: Props) {
       setLng(c.lng != null ? String(c.lng) : '');
       setPhotoUri(c.photoUri);
       setTags(c.tags);
-      setPhoneContactId(c.phoneContactId);
     })();
   }, [contactId]);
 
@@ -117,51 +114,16 @@ export default function ContactFormScreen({ route, navigation }: Props) {
     };
     if (contactId) {
       await updateContact(contactId, input);
-      if (phoneContactId) {
-        pushToPhone(phoneContactId, { name: input.name, phone: input.phone1, email: input.email });
-      }
       navigation.goBack();
       return;
     }
-    const created = await createContact(input);
-    Alert.alert('Add to phone contacts too?', 'This contact can stay only in MeetTrack, or you can also save it to your phone.', [
-      { text: 'MeetTrack only', onPress: () => navigation.goBack() },
-      {
-        text: 'Add to phone too',
-        onPress: async () => {
-          const phoneId = await createOnPhone({ name: input.name, phone: input.phone1, email: input.email });
-          if (phoneId) await updateContact(created.id, { phoneContactId: phoneId });
-          navigation.goBack();
-        },
-      },
-    ]);
+    await createContact(input);
+    navigation.goBack();
   };
 
   const remove = () => {
     if (!contactId) return;
-    if (phoneContactId) {
-      Alert.alert('Delete contact', 'This contact is linked to your phone contacts.', [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'MeetTrack only',
-          onPress: async () => {
-            await deleteContact(contactId);
-            navigation.goBack();
-          },
-        },
-        {
-          text: 'Delete from phone too',
-          style: 'destructive',
-          onPress: async () => {
-            await deleteFromPhone(phoneContactId);
-            await deleteContact(contactId);
-            navigation.goBack();
-          },
-        },
-      ]);
-      return;
-    }
-    Alert.alert('Delete contact', 'This cannot be undone.', [
+    Alert.alert('Delete contact', 'This only removes it from MeetTrack. Your phone contacts are never changed.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
