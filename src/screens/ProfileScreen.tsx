@@ -14,6 +14,7 @@ import {
   Card,
   List,
   Divider,
+  Switch,
 } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import Constants from 'expo-constants';
@@ -22,6 +23,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
 import { shareBackupFile } from '../services/backup';
+import { authenticate, getAppLockEnabled, isAppLockAvailable, setAppLockEnabled } from '../services/appLock';
 import { moderateScale } from '../utils/responsive';
 import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
 import { RootStackParamList } from '../navigation/types';
@@ -42,6 +44,8 @@ export default function ProfileScreen() {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [snackbar, setSnackbar] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [appLockEnabled, setAppLockEnabledState] = useState(false);
+  const [appLockAvailable, setAppLockAvailable] = useState(false);
 
   useEffect(() => {
     setName(profile?.name ?? '');
@@ -50,6 +54,24 @@ export default function ProfileScreen() {
     setPhotoUri(profile?.photoUri ?? null);
     if (profile && !profile.name) setEditing(true);
   }, [profile]);
+
+  useEffect(() => {
+    (async () => {
+      const [enabled, available] = await Promise.all([getAppLockEnabled(), isAppLockAvailable()]);
+      setAppLockEnabledState(enabled);
+      setAppLockAvailable(available);
+    })();
+  }, []);
+
+  const toggleAppLock = async (next: boolean) => {
+    // Require auth to turn protection off, so someone else with the phone unlocked can't disable it.
+    if (!next) {
+      const ok = await authenticate();
+      if (!ok) return;
+    }
+    await setAppLockEnabled(next);
+    setAppLockEnabledState(next);
+  };
 
   const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -142,6 +164,7 @@ export default function ProfileScreen() {
                 title={phone}
                 description="Phone"
                 left={() => <List.Icon icon="phone-outline" />}
+                containerStyle={styles.listRow}
                 onPress={() => Linking.openURL(`tel:${phone}`)}
               />
             ) : null}
@@ -150,6 +173,7 @@ export default function ProfileScreen() {
                 title={email}
                 description="Email"
                 left={() => <List.Icon icon="email-outline" />}
+                containerStyle={styles.listRow}
                 onPress={() => Linking.openURL(`mailto:${email}`)}
               />
             ) : null}
@@ -184,6 +208,27 @@ export default function ProfileScreen() {
         </Card>
 
         <Card style={styles.card}>
+          <List.Item
+            title="App Lock"
+            description={
+              appLockAvailable
+                ? 'Require your fingerprint, face, or device PIN to open MeetTrack'
+                : 'Set up a fingerprint, face unlock, or screen lock on your device to use this'
+            }
+            descriptionNumberOfLines={2}
+            left={() => <List.Icon icon="lock-outline" />}
+            right={() => (
+              <Switch
+                value={appLockEnabled && appLockAvailable}
+                disabled={!appLockAvailable}
+                onValueChange={toggleAppLock}
+              />
+            )}
+            containerStyle={styles.listRow}
+          />
+        </Card>
+
+        <Card style={styles.card}>
           <Card.Content style={styles.aboutContent}>
             <Text variant="titleMedium" style={styles.appName}>{APP_NAME}</Text>
             <Text variant="bodySmall" style={styles.version}>Version {APP_VERSION}</Text>
@@ -202,7 +247,7 @@ export default function ProfileScreen() {
           />
           <List.Item
             title="Open Source Licenses"
-            left={() => <List.Icon icon="code-tags" />}
+            left={() => <List.Icon icon="certificate-outline" />}
             onPress={() => navigation.navigate('Licenses')}
           />
         </Card>
@@ -225,6 +270,7 @@ const styles = StyleSheet.create({
   heroName: { fontWeight: '700', color: '#1C1E26' },
   heroSub: { marginTop: 4, color: '#6B7280' },
   card: { borderRadius: 16, marginBottom: 14 },
+  listRow: { alignItems: 'center' },
   cardTitle: { marginBottom: 8 },
   hint: { color: '#9AA3B5', marginBottom: 12 },
   exportBtn: { borderRadius: 12 },
