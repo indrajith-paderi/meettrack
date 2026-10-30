@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
+import { Button, Text } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList } from './types';
@@ -19,7 +20,23 @@ import ImportContactsScreen from '../screens/ImportContactsScreen';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
-  const { profile, loading } = useApp();
+  const { profile, loading, error, retryInit } = useApp();
+
+  if (error) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7F8FC', paddingHorizontal: 32 }}>
+        <Text variant="headlineSmall" style={{ fontWeight: '700', color: '#1C1E26', marginBottom: 8, textAlign: 'center' }}>
+          Couldn&apos;t load your data
+        </Text>
+        <Text variant="bodyMedium" style={{ color: '#6B7280', textAlign: 'center', marginBottom: 24 }}>
+          {error.message}
+        </Text>
+        <Button mode="contained" onPress={retryInit} contentStyle={{ height: 44 }}>
+          Try again
+        </Button>
+      </View>
+    );
+  }
 
   if (loading) {
     return (
