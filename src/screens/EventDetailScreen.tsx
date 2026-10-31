@@ -11,6 +11,7 @@ import { EventItem, Meeting, Contact } from '../models/types';
 import { getEvent } from '../db/repositories/events';
 import { listMeetings } from '../db/repositories/meetings';
 import { getContact } from '../db/repositories/contacts';
+import { shareTextToWhatsApp, buildEventShareText } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 
@@ -36,11 +37,14 @@ export default function EventDetailScreen({ route, navigation }: Props) {
 
   if (!event) return null;
 
+  const share = () => shareTextToWhatsApp(buildEventShareText(event, contact));
+
   return (
     <View style={styles.container}>
       <AppHeader>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content title={event.title || 'Event'} />
+        <Appbar.Action icon="share-variant-outline" onPress={share} />
         <Appbar.Action icon="pencil-outline" onPress={() => navigation.navigate('EventForm', { eventId })} />
       </AppHeader>
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 48 + insets.bottom }]}>

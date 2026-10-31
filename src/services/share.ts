@@ -1,7 +1,5 @@
-import { Linking, Platform } from 'react-native';
-import * as Sharing from 'expo-sharing';
-import * as FileSystem from 'expo-file-system/legacy';
-import { Meeting, MeetingNote, Contact, MeetingStatus } from '../models/types';
+import { Linking, Platform, Share } from 'react-native';
+import { Meeting, MeetingNote, Contact, MeetingStatus, EventItem } from '../models/types';
 import dayjs from 'dayjs';
 
 /** Opens WhatsApp directly with the text pre-filled (works even without a specific contact). */
@@ -23,11 +21,7 @@ export function openWhatsAppChat(phoneNumber: string): Promise<void> {
 }
 
 export async function shareTextGeneric(text: string): Promise<void> {
-  const fileUri = `${FileSystem.cacheDirectory}share-${Date.now()}.txt`;
-  await FileSystem.writeAsStringAsync(fileUri, text, { encoding: FileSystem.EncodingType.UTF8 });
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(fileUri, { mimeType: 'text/plain', dialogTitle: 'Share' });
-  }
+  await Share.share({ message: text });
 }
 
 export function buildMeetingShareText(
@@ -57,6 +51,29 @@ export function buildMeetingShareText(
       }
     }
   }
+  return lines.join('\n');
+}
+
+export function buildEventShareText(event: EventItem, contact?: Contact | null): string {
+  const lines: string[] = [`📅 Event created: ${event.title || 'Event'}`];
+
+  const metaLines: string[] = [];
+  if (event.date) metaLines.push(`🗓 ${dayjs(event.date).format('ddd, D MMM YYYY · h:mm A')}`);
+  if (event.location) metaLines.push(`📍 ${event.location}`);
+  if (event.tags.length) metaLines.push(`🏷 ${event.tags.join(', ')}`);
+  if (metaLines.length) lines.push('', ...metaLines);
+
+  if (event.description) lines.push('', event.description);
+
+  if (contact) {
+    const contactLines = [`👤 With: ${contact.name ?? ''}`];
+    if (contact.position) contactLines.push(`   ${contact.position}`);
+    const phone = contact.phone1 || contact.phone2 || contact.phone3;
+    if (phone) contactLines.push(`   📞 ${phone}`);
+    if (contact.email) contactLines.push(`   ✉️ ${contact.email}`);
+    lines.push('', ...contactLines);
+  }
+
   return lines.join('\n');
 }
 
