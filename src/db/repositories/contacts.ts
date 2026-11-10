@@ -9,18 +9,23 @@ export type ContactInput = Partial<Omit<Contact, 'id' | 'createdAt' | 'updatedAt
   tags?: string[];
 };
 
-export async function listContacts(search?: string): Promise<Contact[]> {
+export async function listContacts(opts?: { search?: string; locationId?: string }): Promise<Contact[]> {
   const db = await getDb();
-  const rows = search
-    ? await db.getAllAsync<any>(
-        `SELECT * FROM contacts WHERE name LIKE ? OR place LIKE ? OR position LIKE ? OR phone1 LIKE ?
-         ORDER BY name COLLATE NOCASE`,
-        `%${search}%`,
-        `%${search}%`,
-        `%${search}%`,
-        `%${search}%`,
-      )
-    : await db.getAllAsync<any>('SELECT * FROM contacts ORDER BY name COLLATE NOCASE');
+  const clauses: string[] = [];
+  const params: any[] = [];
+  if (opts?.search) {
+    clauses.push('(name LIKE ? OR phone1 LIKE ?)');
+    params.push(`%${opts.search}%`, `%${opts.search}%`);
+  }
+  if (opts?.locationId) {
+    clauses.push('location_id = ?');
+    params.push(opts.locationId);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const rows = await db.getAllAsync<any>(
+    `SELECT * FROM contacts ${where} ORDER BY name COLLATE NOCASE`,
+    ...params,
+  );
   const tagMap = await getEntityTagsBatch(ENTITY, rows.map((r) => r.id));
   return rows.map((r) => rowToContact(r, tagMap[r.id] ?? []));
 }
@@ -39,12 +44,13 @@ export async function createContact(input: ContactInput): Promise<Contact> {
   const now = nowIso();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, phone1_digits, phone2_digits, phone3_digits, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO contacts (id, name, location_id, department_id, position_id, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, phone1_digits, phone2_digits, phone3_digits, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       input.name ?? null,
-      input.position ?? null,
-      input.place ?? null,
+      input.locationId ?? null,
+      input.departmentId ?? null,
+      input.positionId ?? null,
       input.phone1 ?? null,
       input.phone2 ?? null,
       input.phone3 ?? null,
@@ -74,10 +80,11 @@ export async function updateContact(id: string, input: ContactInput): Promise<Co
   const merged = { ...existing, ...input };
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE contacts SET name=?, position=?, place=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, phone_contact_id=?, phone1_digits=?, phone2_digits=?, phone3_digits=?, updated_at=? WHERE id=?`,
+      `UPDATE contacts SET name=?, location_id=?, department_id=?, position_id=?, phone1=?, phone2=?, phone3=?, phone_tag1=?, phone_tag2=?, phone_tag3=?, email=?, lat=?, lng=?, photo_uri=?, phone_contact_id=?, phone1_digits=?, phone2_digits=?, phone3_digits=?, updated_at=? WHERE id=?`,
       merged.name ?? null,
-      merged.position ?? null,
-      merged.place ?? null,
+      merged.locationId ?? null,
+      merged.departmentId ?? null,
+      merged.positionId ?? null,
       merged.phone1 ?? null,
       merged.phone2 ?? null,
       merged.phone3 ?? null,
@@ -155,8 +162,9 @@ function rowToContact(row: any, tags: string[]): Contact {
   return {
     id: row.id,
     name: row.name,
-    position: row.position,
-    place: row.place,
+    locationId: row.location_id,
+    departmentId: row.department_id,
+    positionId: row.position_id,
     phone1: row.phone1,
     phone2: row.phone2,
     phone3: row.phone3,

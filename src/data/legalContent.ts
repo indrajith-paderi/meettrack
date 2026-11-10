@@ -5,16 +5,16 @@ export interface LegalSection {
   body: string;
 }
 
-export const PRIVACY_POLICY_UPDATED = '27 October 2026';
+export const PRIVACY_POLICY_UPDATED = '9 November 2026';
 
 export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   {
     heading: 'No backend server',
-    body: `${APP_NAME} does not run its own server, and nothing you enter is sent anywhere. There is no company or third party collecting your data in the background. All the contacts, events, meetings, notes and profile details you enter are stored only in a local database on your own device.`,
+    body: `${APP_NAME} does not run its own server, and nothing you enter is sent anywhere. There is no company or third party collecting your data in the background. All the contacts, locations, departments, positions, meetings, notes and profile details you enter are stored only in a local database on your own device.`,
   },
   {
     heading: 'Nothing leaves your device',
-    body: `${APP_NAME} has no network features at all. Everything you see in the app, your contacts, events, meetings, notes and profile, stays in local storage on your phone. Uninstalling the app removes it permanently.`,
+    body: `${APP_NAME} has no network features at all. Everything you see in the app, your contacts, locations, meetings, notes and profile, stays in local storage on your phone. Uninstalling the app removes it permanently.`,
   },
   {
     heading: 'Permissions this app asks for',
@@ -34,7 +34,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
   },
 ];
 
-export const TERMS_UPDATED = '27 October 2026';
+export const TERMS_UPDATED = '9 November 2026';
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
@@ -43,7 +43,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'What this app is',
-    body: `${APP_NAME} is a personal productivity tool for tracking contacts, events and meetings entirely on your own device. It is provided as-is, without warranty of any kind, express or implied.`,
+    body: `${APP_NAME} is a personal productivity tool for tracking contacts, locations and meetings entirely on your own device. It is provided as-is, without warranty of any kind, express or implied.`,
   },
   {
     heading: 'Your data, your responsibility',

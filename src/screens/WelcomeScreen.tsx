@@ -73,7 +73,7 @@ export default function WelcomeScreen({ navigation }: Props) {
           MeetTrack
         </Text>
         <Text variant="bodyMedium" style={styles.subtitle}>
-          Contacts, events and meetings, all on your device.
+          Contacts, locations and meetings, all on your device.
         </Text>
       </View>
 

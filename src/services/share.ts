@@ -1,5 +1,5 @@
 import { Linking, Platform, Share } from 'react-native';
-import { Meeting, MeetingNote, Contact, MeetingStatus, EventItem } from '../models/types';
+import { Meeting, MeetingNote, Contact, MeetingStatus } from '../models/types';
 import dayjs from 'dayjs';
 
 /** Opens WhatsApp directly with the text pre-filled (works even without a specific contact). */
@@ -51,29 +51,6 @@ export function buildMeetingShareText(
       }
     }
   }
-  return lines.join('\n');
-}
-
-export function buildEventShareText(event: EventItem, contact?: Contact | null): string {
-  const lines: string[] = [`📅 Event created: ${event.title || 'Event'}`];
-
-  const metaLines: string[] = [];
-  if (event.date) metaLines.push(`🗓 ${dayjs(event.date).format('ddd, D MMM YYYY · h:mm A')}`);
-  if (event.location) metaLines.push(`📍 ${event.location}`);
-  if (event.tags.length) metaLines.push(`🏷 ${event.tags.join(', ')}`);
-  if (metaLines.length) lines.push('', ...metaLines);
-
-  if (event.description) lines.push('', event.description);
-
-  if (contact) {
-    const contactLines = [`👤 With: ${contact.name ?? ''}`];
-    if (contact.position) contactLines.push(`   ${contact.position}`);
-    const phone = contact.phone1 || contact.phone2 || contact.phone3;
-    if (phone) contactLines.push(`   📞 ${phone}`);
-    if (contact.email) contactLines.push(`   ✉️ ${contact.email}`);
-    lines.push('', ...contactLines);
-  }
-
   return lines.join('\n');
 }
 

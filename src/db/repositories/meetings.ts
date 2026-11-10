@@ -14,7 +14,7 @@ export type MeetingInput = Partial<
 
 export async function listMeetings(opts?: {
   status?: MeetingStatus;
-  eventId?: string;
+  locationId?: string;
   contactId?: string;
   search?: string;
   datetimeFrom?: string;
@@ -27,9 +27,9 @@ export async function listMeetings(opts?: {
     clauses.push('status = ?');
     params.push(opts.status);
   }
-  if (opts?.eventId) {
-    clauses.push('event_id = ?');
-    params.push(opts.eventId);
+  if (opts?.locationId) {
+    clauses.push('location_id = ?');
+    params.push(opts.locationId);
   }
   if (opts?.contactId) {
     clauses.push('contact_id = ?');
@@ -108,11 +108,11 @@ export async function createMeeting(input: MeetingInput): Promise<Meeting> {
   const now = nowIso();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
+      `INSERT INTO meetings (id, title, location_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       input.title ?? null,
-      input.eventId ?? null,
+      input.locationId ?? null,
       input.contactId ?? null,
       input.datetime ?? null,
       input.place ?? null,
@@ -135,9 +135,9 @@ export async function updateMeeting(id: string, input: MeetingInput): Promise<Me
   const merged = { ...existing, ...input };
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE meetings SET title=?, event_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, updated_at=? WHERE id=?`,
+      `UPDATE meetings SET title=?, location_id=?, contact_id=?, datetime=?, place=?, mode=?, status=?, parent_meeting_id=?, attendees_json=?, updated_at=? WHERE id=?`,
       merged.title ?? null,
-      merged.eventId ?? null,
+      merged.locationId ?? null,
       merged.contactId ?? null,
       merged.datetime ?? null,
       merged.place ?? null,
@@ -166,7 +166,7 @@ export async function closeMeeting(
     next = await createMeeting({
       ...nextMeeting,
       title: nextMeeting.title ?? meeting.title,
-      eventId: nextMeeting.eventId ?? meeting.eventId,
+      locationId: nextMeeting.locationId ?? meeting.locationId,
       contactId: nextMeeting.contactId ?? meeting.contactId,
       place: nextMeeting.place ?? meeting.place,
       mode: nextMeeting.mode ?? meeting.mode,
@@ -205,7 +205,7 @@ function rowToMeeting(row: any, tags: string[], reminders: MeetingReminder[]): M
   return {
     id: row.id,
     title: row.title,
-    eventId: row.event_id,
+    locationId: row.location_id,
     contactId: row.contact_id,
     datetime: row.datetime,
     place: row.place,

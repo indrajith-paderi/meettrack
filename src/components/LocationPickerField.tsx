@@ -1,64 +1,63 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Portal, Modal, List, Searchbar } from 'react-native-paper';
-import dayjs from 'dayjs';
-import { EventItem } from '../models/types';
-import { listEvents, getEvent } from '../db/repositories/events';
+import { LocationItem } from '../models/types';
+import { listLocations, getLocation } from '../db/repositories/locations';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
 
 interface Props {
   label: string;
-  eventId: string | null;
-  onChange: (eventId: string | null) => void;
+  locationId: string | null;
+  onChange: (locationId: string | null) => void;
 }
 
-export default function EventPickerField({ label, eventId, onChange }: Props) {
+export default function LocationPickerField({ label, locationId, onChange }: Props) {
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
-  const [results, setResults] = useState<EventItem[]>([]);
-  const [selected, setSelected] = useState<EventItem | null>(null);
+  const [results, setResults] = useState<LocationItem[]>([]);
+  const [selected, setSelected] = useState<LocationItem | null>(null);
 
   useEffect(() => {
-    if (eventId) getEvent(eventId).then(setSelected);
+    if (locationId) getLocation(locationId).then(setSelected);
     else setSelected(null);
-  }, [eventId]);
+  }, [locationId]);
 
   useEffect(() => {
-    if (visible) listEvents(debouncedQuery).then(setResults);
+    if (visible) listLocations(debouncedQuery).then(setResults);
   }, [visible, debouncedQuery]);
 
   return (
     <View>
       <PickerField
         label={label}
-        icon="calendar-blank-outline"
+        icon="map-marker-outline"
         placeholder="Not linked"
-        valueLabel={selected?.title ?? null}
+        valueLabel={selected?.name ?? null}
         onPress={() => setVisible(true)}
         onClear={selected ? () => onChange(null) : undefined}
       />
       <Portal>
         <Modal visible={visible} onDismiss={() => setVisible(false)} contentContainerStyle={styles.modal}>
           <View style={styles.handle} />
-          <Searchbar placeholder="Search events" value={query} onChangeText={setQuery} style={styles.search} />
+          <Searchbar placeholder="Search locations" value={query} onChangeText={setQuery} style={styles.search} />
           <ScrollView style={styles.resultsScroll} keyboardShouldPersistTaps="handled">
             {results.length === 0 ? (
-              <EmptyState icon="calendar-search" title="No events found" />
+              <EmptyState icon="map-marker-outline" title="No locations found" />
             ) : (
-              results.map((e) => (
+              results.map((l) => (
                 <List.Item
-                  key={e.id}
-                  title={e.title || 'Untitled event'}
-                  description={e.date ? dayjs(e.date).format('DD MMM YYYY') : undefined}
+                  key={l.id}
+                  title={l.name || 'Unnamed location'}
+                  description={[l.district, l.state].filter(Boolean).join(', ') || undefined}
                   titleNumberOfLines={1}
                   descriptionNumberOfLines={1}
-                  left={() => <List.Icon icon="calendar-blank-outline" />}
-                  right={e.id === eventId ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
+                  left={() => <List.Icon icon="map-marker-outline" />}
+                  right={l.id === locationId ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
                   onPress={() => {
-                    onChange(e.id);
+                    onChange(l.id);
                     setVisible(false);
                   }}
                 />

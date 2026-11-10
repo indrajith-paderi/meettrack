@@ -16,7 +16,10 @@ interface BackupPayload {
   tags: any[];
   entityTags: any[];
   contacts: (any & { photoBase64?: string | null })[];
-  events: any[];
+  locationTypes: any[];
+  departments: any[];
+  positions: any[];
+  locations: any[];
   meetings: any[];
   meetingReminders: any[];
   meetingNotes: any[];
@@ -54,7 +57,10 @@ export async function exportAllData(): Promise<BackupPayload> {
   const tags = await db.getAllAsync<any>('SELECT * FROM tags');
   const entityTags = await db.getAllAsync<any>('SELECT * FROM entity_tags');
   const contactRows = await db.getAllAsync<any>('SELECT * FROM contacts');
-  const events = await db.getAllAsync<any>('SELECT * FROM events');
+  const locationTypes = await db.getAllAsync<any>('SELECT * FROM location_types');
+  const departments = await db.getAllAsync<any>('SELECT * FROM departments');
+  const positions = await db.getAllAsync<any>('SELECT * FROM positions');
+  const locations = await db.getAllAsync<any>('SELECT * FROM locations');
   const meetings = await db.getAllAsync<any>('SELECT * FROM meetings');
   const meetingReminders = await db.getAllAsync<any>('SELECT * FROM meeting_reminders');
   const meetingNotes = await db.getAllAsync<any>('SELECT * FROM meeting_notes');
@@ -73,7 +79,10 @@ export async function exportAllData(): Promise<BackupPayload> {
     tags,
     entityTags,
     contacts,
-    events,
+    locationTypes,
+    departments,
+    positions,
+    locations,
     meetings,
     meetingReminders,
     meetingNotes,
@@ -121,8 +130,10 @@ async function importAllData(payload: BackupPayload): Promise<void> {
   const db = await getDb();
   await db.execAsync(CREATE_TABLES_SQL);
   await db.execAsync(
-    `DELETE FROM meeting_reminders; DELETE FROM meeting_notes; DELETE FROM meetings; DELETE FROM events;
-     DELETE FROM entity_tags; DELETE FROM contacts; DELETE FROM tags; DELETE FROM profile;`,
+    `DELETE FROM meeting_reminders; DELETE FROM meeting_notes; DELETE FROM meetings;
+     DELETE FROM entity_tags; DELETE FROM contacts; DELETE FROM locations;
+     DELETE FROM location_types; DELETE FROM departments; DELETE FROM positions;
+     DELETE FROM tags; DELETE FROM profile;`,
   );
 
   if (payload.profile) {
@@ -141,30 +152,42 @@ async function importAllData(payload: BackupPayload): Promise<void> {
     await db.runAsync('INSERT INTO tags (id, name, color) VALUES (?, ?, ?)', t.id, t.name, t.color);
   }
 
+  for (const lt of payload.locationTypes ?? []) {
+    await db.runAsync('INSERT INTO location_types (id, name, created_at) VALUES (?, ?, ?)', lt.id, lt.name, lt.created_at);
+  }
+
+  for (const d of payload.departments ?? []) {
+    await db.runAsync('INSERT INTO departments (id, name, created_at) VALUES (?, ?, ?)', d.id, d.name, d.created_at);
+  }
+
+  for (const p of payload.positions ?? []) {
+    await db.runAsync('INSERT INTO positions (id, name, created_at) VALUES (?, ?, ?)', p.id, p.name, p.created_at);
+  }
+
+  for (const l of payload.locations ?? []) {
+    await db.runAsync(
+      `INSERT INTO locations (id, name, location_type_id, lat, lng, state, district, note, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      l.id, l.name, l.location_type_id, l.lat, l.lng, l.state, l.district, l.note, l.created_at, l.updated_at,
+    );
+  }
+
   for (const c of payload.contacts ?? []) {
     const photoUri = await decodePhoto(c.photoBase64, `contact-${c.id}`);
     await db.runAsync(
-      `INSERT INTO contacts (id, name, position, place, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      c.id, c.name, c.position, c.place, c.phone1, c.phone2, c.phone3,
+      `INSERT INTO contacts (id, name, location_id, department_id, position_id, phone1, phone2, phone3, phone_tag1, phone_tag2, phone_tag3, email, lat, lng, photo_uri, phone_contact_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      c.id, c.name, c.location_id, c.department_id, c.position_id, c.phone1, c.phone2, c.phone3,
       c.phone_tag1, c.phone_tag2, c.phone_tag3, c.email, c.lat, c.lng,
       photoUri, c.phone_contact_id, c.created_at, c.updated_at,
     );
   }
 
-  for (const e of payload.events ?? []) {
-    await db.runAsync(
-      `INSERT INTO events (id, title, description, date, location, contact_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      e.id, e.title, e.description, e.date, e.location, e.contact_id, e.created_at, e.updated_at,
-    );
-  }
-
   for (const m of payload.meetings ?? []) {
     await db.runAsync(
-      `INSERT INTO meetings (id, title, event_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
+      `INSERT INTO meetings (id, title, location_id, contact_id, datetime, place, mode, status, parent_meeting_id, attendees_json, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      m.id, m.title, m.event_id, m.contact_id, m.datetime, m.place, m.mode, m.status,
+      m.id, m.title, m.location_id, m.contact_id, m.datetime, m.place, m.mode, m.status,
       m.parent_meeting_id, m.attendees_json, m.created_at, m.updated_at,
     );
   }

@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MainTabParamList } from './types';
 import MeetingsListScreen from '../screens/MeetingsListScreen';
 import ContactsListScreen from '../screens/ContactsListScreen';
-import EventsListScreen from '../screens/EventsListScreen';
+import LocationsListScreen from '../screens/LocationsListScreen';
 import TodayScreen from '../screens/TodayScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
@@ -25,9 +25,9 @@ export default function MainTabs() {
         options={{ title: 'Meetings', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="account-multiple-outline" color={color} size={size} /> }}
       />
       <Tab.Screen
-        name="EventsTab"
-        component={EventsListScreen}
-        options={{ title: 'Events', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="calendar-blank-outline" color={color} size={size} /> }}
+        name="LocationsTab"
+        component={LocationsListScreen}
+        options={{ title: 'Locations', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="map-marker-outline" color={color} size={size} /> }}
       />
       <Tab.Screen
         name="ContactsTab"

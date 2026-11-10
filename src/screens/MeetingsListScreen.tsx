@@ -9,7 +9,7 @@ import { listMeetings } from '../db/repositories/meetings';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import ContactPickerField from '../components/ContactPickerField';
-import EventPickerField from '../components/EventPickerField';
+import LocationPickerField from '../components/LocationPickerField';
 
 const MODE_ICONS: Record<'online' | 'offline' | 'call', string> = {
   online: 'video-outline',
@@ -28,16 +28,16 @@ const FILTERS: Array<{ label: string; value: MeetingStatus | 'all' }> = [
 export default function MeetingsListScreen({ navigation }: any) {
   const [filter, setFilter] = useState<MeetingStatus | 'all'>('all');
   const [filterContactId, setFilterContactId] = useState<string | null>(null);
-  const [filterEventId, setFilterEventId] = useState<string | null>(null);
+  const [filterLocationId, setFilterLocationId] = useState<string | null>(null);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
 
   const load = useCallback(
-    async (status: MeetingStatus | 'all', contactId: string | null, eventId: string | null) => {
+    async (status: MeetingStatus | 'all', contactId: string | null, locationId: string | null) => {
       const data = await listMeetings({
         status: status === 'all' ? undefined : status,
         contactId: contactId ?? undefined,
-        eventId: eventId ?? undefined,
+        locationId: locationId ?? undefined,
       });
       setMeetings(data);
     },
@@ -46,12 +46,12 @@ export default function MeetingsListScreen({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      load(filter, filterContactId, filterEventId);
+      load(filter, filterContactId, filterLocationId);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [load, filter, filterContactId, filterEventId]),
+    }, [load, filter, filterContactId, filterLocationId]),
   );
 
-  const activeExtraFilters = (filterContactId ? 1 : 0) + (filterEventId ? 1 : 0);
+  const activeExtraFilters = (filterContactId ? 1 : 0) + (filterLocationId ? 1 : 0);
 
   return (
     <View style={styles.container}>
@@ -83,14 +83,14 @@ export default function MeetingsListScreen({ navigation }: any) {
       {showMoreFilters ? (
         <View style={styles.moreFilters}>
           <ContactPickerField label="Filter by contact" contactId={filterContactId} onChange={setFilterContactId} />
-          <EventPickerField label="Filter by event" eventId={filterEventId} onChange={setFilterEventId} />
+          <LocationPickerField label="Filter by location" locationId={filterLocationId} onChange={setFilterLocationId} />
           {activeExtraFilters > 0 ? (
             <Button
               compact
               mode="text"
               onPress={() => {
                 setFilterContactId(null);
-                setFilterEventId(null);
+                setFilterLocationId(null);
               }}
               style={styles.clearFiltersBtn}
             >

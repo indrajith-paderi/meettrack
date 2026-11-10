@@ -26,7 +26,7 @@ export default function ContactPickerField({ label, contactId, onChange }: Props
   }, [contactId]);
 
   useEffect(() => {
-    if (visible) listContacts(debouncedQuery).then(setResults);
+    if (visible) listContacts({ search: debouncedQuery }).then(setResults);
   }, [visible, debouncedQuery]);
 
   return (
@@ -52,7 +52,6 @@ export default function ContactPickerField({ label, contactId, onChange }: Props
                 <List.Item
                   key={c.id}
                   title={c.name || 'Unnamed'}
-                  description={c.place ?? undefined}
                   titleNumberOfLines={1}
                   descriptionNumberOfLines={1}
                   left={() => <Avatar.Text size={36} label={(c.name || '?').charAt(0).toUpperCase()} style={styles.rowAvatar} />}

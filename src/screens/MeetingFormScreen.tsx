@@ -12,7 +12,7 @@ import { Attendee, MeetingMode } from '../models/types';
 import TagEditor from '../components/TagEditor';
 import DateTimeField from '../components/DateTimeField';
 import ContactPickerField from '../components/ContactPickerField';
-import EventPickerField from '../components/EventPickerField';
+import LocationPickerField from '../components/LocationPickerField';
 import AttendeesEditor from '../components/AttendeesEditor';
 import ReminderEditor, { ReminderDraft, draftsToOffsets, offsetMinutesToDraft } from '../components/ReminderEditor';
 import AppHeader from '../components/AppHeader';
@@ -21,9 +21,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'MeetingForm'>;
 
 export default function MeetingFormScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const { meetingId, eventId: initialEventId, contactId: initialContactId, parentMeetingId } = route.params ?? {};
+  const { meetingId, locationId: initialLocationId, contactId: initialContactId, parentMeetingId } = route.params ?? {};
   const [title, setTitle] = useState('');
-  const [eventId, setEventId] = useState<string | null>(initialEventId ?? null);
+  const [locationId, setLocationId] = useState<string | null>(initialLocationId ?? null);
   const [contactId, setContactId] = useState<string | null>(initialContactId ?? null);
   const [datetime, setDatetime] = useState<string | null>(null);
   const [place, setPlace] = useState('');
@@ -38,7 +38,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
       const m = await getMeeting(meetingId);
       if (!m) return;
       setTitle(m.title ?? '');
-      setEventId(m.eventId);
+      setLocationId(m.locationId);
       setContactId(m.contactId);
       setDatetime(m.datetime);
       setPlace(m.place ?? '');
@@ -52,7 +52,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
   const save = async () => {
     const input = {
       title: title || null,
-      eventId,
+      locationId,
       contactId,
       datetime,
       place: place || null,
@@ -128,7 +128,7 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
         <Card style={styles.card}>
           <Card.Content>
             <Text variant="labelLarge" style={styles.cardLabel}>Linked to</Text>
-            <EventPickerField label="Event" eventId={eventId} onChange={setEventId} />
+            <LocationPickerField label="Location" locationId={locationId} onChange={setLocationId} />
             <ContactPickerField label="Contact" contactId={contactId} onChange={setContactId} />
           </Card.Content>
         </Card>

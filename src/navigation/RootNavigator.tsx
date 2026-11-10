@@ -9,8 +9,9 @@ import WelcomeScreen from '../screens/WelcomeScreen';
 import MainTabs from './MainTabs';
 import ContactFormScreen from '../screens/ContactFormScreen';
 import ContactDetailScreen from '../screens/ContactDetailScreen';
-import EventFormScreen from '../screens/EventFormScreen';
-import EventDetailScreen from '../screens/EventDetailScreen';
+import LocationFormScreen from '../screens/LocationFormScreen';
+import LocationDetailScreen from '../screens/LocationDetailScreen';
+import ManageMastersScreen from '../screens/ManageMastersScreen';
 import MeetingFormScreen from '../screens/MeetingFormScreen';
 import MeetingDetailScreen from '../screens/MeetingDetailScreen';
 import LegalDocScreen from '../screens/LegalDocScreen';
@@ -57,8 +58,9 @@ export default function RootNavigator() {
             <Stack.Screen name="ContactForm" component={ContactFormScreen} />
             <Stack.Screen name="ContactDetail" component={ContactDetailScreen} />
             <Stack.Screen name="ImportContacts" component={ImportContactsScreen} />
-            <Stack.Screen name="EventForm" component={EventFormScreen} />
-            <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+            <Stack.Screen name="LocationForm" component={LocationFormScreen} />
+            <Stack.Screen name="LocationDetail" component={LocationDetailScreen} />
+            <Stack.Screen name="ManageMasters" component={ManageMastersScreen} />
             <Stack.Screen name="MeetingForm" component={MeetingFormScreen} />
             <Stack.Screen name="MeetingDetail" component={MeetingDetailScreen} />
             <Stack.Screen name="LegalDoc" component={LegalDocScreen} />

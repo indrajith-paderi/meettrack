@@ -10,6 +10,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, deleteContact, findContactByPhone, getContact, updateContact } from '../db/repositories/contacts';
 import TagEditor from '../components/TagEditor';
+import MasterPickerField from '../components/MasterPickerField';
+import LocationPickerField from '../components/LocationPickerField';
 import { moderateScale } from '../utils/responsive';
 import { isValidPhoneNumber } from '../utils/phone';
 
@@ -21,8 +23,9 @@ export default function ContactFormScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { contactId } = route.params ?? {};
   const [name, setName] = useState('');
-  const [position, setPosition] = useState('');
-  const [place, setPlace] = useState('');
+  const [positionId, setPositionId] = useState<string | null>(null);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
+  const [locationId, setLocationId] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [phone1, setPhone1] = useState('');
   const [phone2, setPhone2] = useState('');
@@ -43,8 +46,9 @@ export default function ContactFormScreen({ route, navigation }: Props) {
       const c = await getContact(contactId);
       if (!c) return;
       setName(c.name ?? '');
-      setPosition(c.position ?? '');
-      setPlace(c.place ?? '');
+      setPositionId(c.positionId);
+      setDepartmentId(c.departmentId);
+      setLocationId(c.locationId);
       setEmail(c.email ?? '');
       setPhone1(c.phone1 ?? '');
       setPhone2(c.phone2 ?? '');
@@ -98,8 +102,9 @@ export default function ContactFormScreen({ route, navigation }: Props) {
     }
     const input = {
       name: name || null,
-      position: position || null,
-      place: place || null,
+      positionId,
+      departmentId,
+      locationId,
       email: email || null,
       phone1: phone1 || null,
       phone2: phone2 || null,
@@ -161,9 +166,11 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         </View>
 
         <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
-        <TextInput mode="outlined" label="Position" value={position} onChangeText={setPosition} style={styles.field} />
-        <TextInput mode="outlined" label="Place" value={place} onChangeText={setPlace} style={styles.field} />
         <TextInput mode="outlined" label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" style={styles.field} />
+
+        <MasterPickerField kind="position" label="Position" value={positionId} onChange={setPositionId} />
+        <MasterPickerField kind="department" label="Department" value={departmentId} onChange={setDepartmentId} />
+        <LocationPickerField label="Location" locationId={locationId} onChange={setLocationId} />
 
         <PhoneRow label="Phone 1" value={phone1} onChangeValue={setPhone1} tag={phoneTag1} onChangeTag={setPhoneTag1} />
         <PhoneRow label="Phone 2" value={phone2} onChangeValue={setPhone2} tag={phoneTag2} onChangeTag={setPhoneTag2} />
@@ -174,7 +181,7 @@ export default function ContactFormScreen({ route, navigation }: Props) {
           </Text>
         ) : null}
 
-        <Text variant="labelLarge" style={styles.sectionLabel}>Location</Text>
+        <Text variant="labelLarge" style={styles.sectionLabel}>Coordinates</Text>
         <View style={styles.row}>
           <TextInput mode="outlined" label="Latitude" value={lat} onChangeText={setLat} keyboardType="numeric" style={[styles.field, styles.half]} />
           <TextInput mode="outlined" label="Longitude" value={lng} onChangeText={setLng} keyboardType="numeric" style={[styles.field, styles.half]} />

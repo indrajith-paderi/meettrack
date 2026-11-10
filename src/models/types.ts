@@ -17,8 +17,9 @@ export interface Profile {
 export interface Contact {
   id: string;
   name: string | null;
-  position: string | null;
-  place: string | null;
+  locationId: string | null;
+  departmentId: string | null;
+  positionId: string | null;
   phone1: string | null;
   phone2: string | null;
   phone3: string | null;
@@ -35,14 +36,30 @@ export interface Contact {
   updatedAt: string;
 }
 
-export interface EventItem {
+export interface LocationType {
   id: string;
-  title: string | null;
-  description: string | null;
-  date: string | null; // ISO
-  location: string | null;
-  contactId: string | null; // linked contact
-  tags: string[];
+  name: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+}
+
+export interface Position {
+  id: string;
+  name: string;
+}
+
+export interface LocationItem {
+  id: string;
+  name: string | null;
+  locationTypeId: string | null;
+  lat: number | null;
+  lng: number | null;
+  state: string | null;
+  district: string | null;
+  note: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,7 +80,7 @@ export interface MeetingReminder {
 export interface Meeting {
   id: string;
   title: string | null;
-  eventId: string | null;
+  locationId: string | null;
   contactId: string | null;
   datetime: string | null; // ISO
   place: string | null;

@@ -4,9 +4,10 @@ export type RootStackParamList = {
   ContactForm: { contactId?: string };
   ContactDetail: { contactId: string };
   ImportContacts: undefined;
-  EventForm: { eventId?: string };
-  EventDetail: { eventId: string };
-  MeetingForm: { meetingId?: string; eventId?: string; contactId?: string; parentMeetingId?: string };
+  LocationForm: { locationId?: string };
+  LocationDetail: { locationId: string };
+  ManageMasters: { kind: 'locationType' | 'department' | 'position' };
+  MeetingForm: { meetingId?: string; locationId?: string; contactId?: string; parentMeetingId?: string };
   MeetingDetail: { meetingId: string };
   LegalDoc: { kind: 'privacy' | 'terms' };
   Licenses: undefined;
@@ -15,7 +16,7 @@ export type RootStackParamList = {
 export type MainTabParamList = {
   MeetingsTab: undefined;
   ContactsTab: undefined;
-  EventsTab: undefined;
+  LocationsTab: undefined;
   TodayTab: undefined;
   ProfileTab: undefined;
 };

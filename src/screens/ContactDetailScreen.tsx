@@ -7,9 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import dayjs from 'dayjs';
 import { RootStackParamList } from '../navigation/types';
-import { Contact, Meeting } from '../models/types';
+import { Contact, Meeting, LocationItem } from '../models/types';
 import { getContact } from '../db/repositories/contacts';
 import { listMeetings } from '../db/repositories/meetings';
+import { getPosition } from '../db/repositories/positions';
+import { getDepartment } from '../db/repositories/departments';
+import { getLocation } from '../db/repositories/locations';
 import { openWhatsAppChat } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
 
@@ -20,12 +23,19 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
   const { contactId } = route.params;
   const [contact, setContact] = useState<Contact | null>(null);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [positionName, setPositionName] = useState<string | null>(null);
+  const [departmentName, setDepartmentName] = useState<string | null>(null);
+  const [location, setLocation] = useState<LocationItem | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       (async () => {
-        setContact(await getContact(contactId));
+        const c = await getContact(contactId);
+        setContact(c);
         setMeetings(await listMeetings({ contactId }));
+        setPositionName(c?.positionId ? (await getPosition(c.positionId))?.name ?? null : null);
+        setDepartmentName(c?.departmentId ? (await getDepartment(c.departmentId))?.name ?? null : null);
+        setLocation(c?.locationId ? await getLocation(c.locationId) : null);
       })();
     }, [contactId]),
   );
@@ -60,9 +70,9 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
           <Text variant="titleLarge" style={styles.name}>
             {contact.name || 'Unnamed contact'}
           </Text>
-          {contact.position || contact.place ? (
+          {positionName || departmentName ? (
             <Text variant="bodyMedium" style={styles.sub}>
-              {[contact.position, contact.place].filter(Boolean).join(' · ')}
+              {[positionName, departmentName].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
           {contact.phoneContactId ? (
@@ -105,6 +115,14 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
               onPress={() => Linking.openURL(`mailto:${contact.email}`)}
             />
           ) : null}
+          {location ? (
+            <List.Item
+              title={location.name || 'Unnamed location'}
+              description={[location.district, location.state].filter(Boolean).join(', ') || undefined}
+              left={() => <List.Icon icon="office-building-outline" />}
+              onPress={() => navigation.navigate('LocationDetail', { locationId: location.id })}
+            />
+          ) : null}
           {contact.lat != null && contact.lng != null ? (
             <List.Item
               title="View on map"
@@ -113,7 +131,7 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
               onPress={openMap}
             />
           ) : null}
-          {phones.length === 0 && !contact.email && contact.lat == null ? (
+          {phones.length === 0 && !contact.email && !location && contact.lat == null ? (
             <List.Item title="No contact details yet" left={() => <List.Icon icon="information-outline" />} />
           ) : null}
         </Card>
@@ -157,6 +175,6 @@ const styles = StyleSheet.create({
   syncedChipText: { color: '#063A30' },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10, justifyContent: 'center' },
   tag: { backgroundColor: '#EEF1FB' },
-  card: { borderRadius: 16, marginBottom: 16 },
+  card: { borderRadius: 16, marginBottom: 16, backgroundColor: '#FFFFFF' },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
 });

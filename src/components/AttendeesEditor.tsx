@@ -19,7 +19,7 @@ export default function AttendeesEditor({ attendees, onChange }: Props) {
   const [results, setResults] = useState<Contact[]>([]);
 
   useEffect(() => {
-    if (pickerVisible) listContacts(debouncedQuery).then(setResults);
+    if (pickerVisible) listContacts({ search: debouncedQuery }).then(setResults);
   }, [pickerVisible, debouncedQuery]);
 
   const addFreeText = () => {

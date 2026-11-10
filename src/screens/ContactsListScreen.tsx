@@ -7,6 +7,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Contact } from '../models/types';
 import { listContacts } from '../db/repositories/contacts';
+import { listPositions } from '../db/repositories/positions';
+import { listLocations } from '../db/repositories/locations';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
 
@@ -16,10 +18,18 @@ export default function ContactsListScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [positionNames, setPositionNames] = useState<Record<string, string>>({});
+  const [locationNames, setLocationNames] = useState<Record<string, string>>({});
 
   const load = useCallback(async (q?: string) => {
-    const data = await listContacts(q);
+    const [data, positions, locations] = await Promise.all([
+      listContacts({ search: q }),
+      listPositions(),
+      listLocations(),
+    ]);
     setContacts(data);
+    setPositionNames(Object.fromEntries(positions.map((p) => [p.id, p.name])));
+    setLocationNames(Object.fromEntries(locations.map((l) => [l.id, l.name ?? 'Unnamed location'])));
     return data;
   }, []);
 
@@ -37,7 +47,7 @@ export default function ContactsListScreen({ navigation }: any) {
         <Appbar.Action icon="account-arrow-down-outline" onPress={() => navigation.navigate('ImportContacts')} />
       </AppHeader>
       <Searchbar
-        placeholder="Search name, place, position..."
+        placeholder="Search contacts..."
         value={query}
         onChangeText={setQuery}
         style={styles.search}
@@ -53,7 +63,14 @@ export default function ContactsListScreen({ navigation }: any) {
         renderItem={({ item }) => (
           <List.Item
             title={item.name || 'Unnamed contact'}
-            description={[item.position, item.place].filter(Boolean).join(' · ') || undefined}
+            description={
+              [
+                item.positionId ? positionNames[item.positionId] : null,
+                item.locationId ? locationNames[item.locationId] : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || undefined
+            }
             titleNumberOfLines={1}
             descriptionNumberOfLines={1}
             left={() => (

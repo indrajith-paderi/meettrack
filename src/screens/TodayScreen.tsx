@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   },
   heroNumber: { color: '#FFFFFF', fontWeight: '800' },
   heroLabel: { color: '#D7E0FC', marginTop: 2 },
-  card: { borderRadius: 16, marginBottom: 14 },
+  card: { borderRadius: 16, marginBottom: 14, backgroundColor: '#FFFFFF' },
   cardTitle: { marginBottom: 10 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -22,6 +22,10 @@ const ADDED_COLUMNS: Array<{ table: string; column: string; definition: string }
   { table: 'contacts', column: 'phone1_digits', definition: 'TEXT' },
   { table: 'contacts', column: 'phone2_digits', definition: 'TEXT' },
   { table: 'contacts', column: 'phone3_digits', definition: 'TEXT' },
+  { table: 'contacts', column: 'location_id', definition: 'TEXT' },
+  { table: 'contacts', column: 'department_id', definition: 'TEXT' },
+  { table: 'contacts', column: 'position_id', definition: 'TEXT' },
+  { table: 'meetings', column: 'location_id', definition: 'TEXT' },
 ];
 
 async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
