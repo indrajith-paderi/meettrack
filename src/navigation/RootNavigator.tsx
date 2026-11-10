@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
+import { LoadingView } from '../components/Spinner';
 import { Button, Text } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -40,11 +41,7 @@ export default function RootNavigator() {
   }
 
   if (loading) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7F8FC' }}>
-        <ActivityIndicator size="large" color="#2F5DE3" />
-      </View>
-    );
+    return <LoadingView label="Loading your data…" style={{ backgroundColor: '#F7F8FC' }} />;
   }
 
   return (

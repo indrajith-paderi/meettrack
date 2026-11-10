@@ -8,9 +8,9 @@ import {
   Checkbox,
   Button,
   Text,
-  ActivityIndicator,
   Snackbar,
 } from 'react-native-paper';
+import { LoadingView, spinnerIcon } from '../components/Spinner';
 import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } from 'expo-contacts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -152,9 +152,7 @@ export default function ImportContactsScreen({ navigation }: Props) {
       </AppHeader>
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" />
-        </View>
+        <LoadingView label="Reading your phone contacts…" />
       ) : permissionDenied ? (
         <View style={styles.center}>
           <EmptyState
@@ -202,10 +200,11 @@ export default function ImportContactsScreen({ navigation }: Props) {
                 mode="contained"
                 onPress={importSelected}
                 disabled={importing}
+                icon={importing ? spinnerIcon : undefined}
                 contentStyle={{ height: 48 }}
                 style={styles.importBtn}
               >
-                {importing ? <ActivityIndicator color="#fff" /> : `Import ${selected.size} selected`}
+                {importing ? 'Importing…' : `Import ${selected.size} selected`}
               </Button>
             </View>
           ) : null}

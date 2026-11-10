@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
+import { spinnerIcon } from '../components/Spinner';
 import { View, StyleSheet, Image, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -229,9 +230,8 @@ export default function ProfileScreen() {
             </Text>
             <Button
               mode="contained-tonal"
-              icon="export-variant"
+              icon={exporting ? spinnerIcon : 'export-variant'}
               onPress={exportBackup}
-              loading={exporting}
               disabled={exporting}
               style={styles.exportBtn}
               buttonColor="#E1E8FC"

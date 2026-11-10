@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { ActivityIndicator, Button, Text } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
+import Spinner from './Spinner';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -67,7 +68,7 @@ export default function AppLockGate({ children }: { children: React.ReactNode })
 
       <View style={styles.actions}>
         {status === 'checking' ? (
-          <ActivityIndicator size="small" color="#2F5DE3" />
+          <Spinner size={30} />
         ) : (
           <>
             <Button mode="contained" icon={icon} onPress={tryUnlock} style={styles.btn} contentStyle={styles.btnContent}>

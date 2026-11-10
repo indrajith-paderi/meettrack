@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Text, Button, TextInput, ActivityIndicator } from 'react-native-paper';
+import { Text, Button, TextInput } from 'react-native-paper';
+import { spinnerIcon } from '../components/Spinner';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -87,8 +88,9 @@ export default function WelcomeScreen({ navigation }: Props) {
           style={styles.btn}
           contentStyle={styles.btnContent}
           disabled={restoring}
+          icon={restoring ? spinnerIcon : undefined}
         >
-          {restoring ? <ActivityIndicator /> : 'Proceed from Backup'}
+          {restoring ? 'Restoring…' : 'Proceed from Backup'}
         </Button>
         {error ? (
           <Text variant="bodySmall" style={styles.error}>

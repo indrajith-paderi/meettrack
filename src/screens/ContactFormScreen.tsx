@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createContact, deleteContact, findContactByPhone, getContact, updateContact } from '../db/repositories/contacts';
 import TagEditor from '../components/TagEditor';
+import { spinnerIcon } from '../components/Spinner';
 import MasterPickerField from '../components/MasterPickerField';
 import LocationPickerField from '../components/LocationPickerField';
 import { moderateScale } from '../utils/responsive';
@@ -193,8 +194,8 @@ export default function ContactFormScreen({ route, navigation }: Props) {
         <Text variant="labelLarge" style={styles.sectionLabel}>Tags</Text>
         <TagEditor tags={tags} onChange={setTags} />
 
-        <Button mode="contained" onPress={save} loading={saving} disabled={saving} style={styles.save} contentStyle={{ height: 48 }}>
-          Save contact
+        <Button mode="contained" onPress={save} icon={saving ? spinnerIcon : undefined} disabled={saving} style={styles.save} contentStyle={{ height: 48 }}>
+          {saving ? 'Saving…' : 'Save contact'}
         </Button>
       </KeyboardAwareScrollView>
     </View>
