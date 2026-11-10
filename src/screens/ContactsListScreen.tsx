@@ -11,13 +11,15 @@ import { listPositions } from '../db/repositories/positions';
 import { listLocations } from '../db/repositories/locations';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
+import SkeletonList from '../components/Skeleton';
 
 type Props = NativeStackScreenProps<RootStackParamList, never>;
 
 export default function ContactsListScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
-  const [contacts, setContacts] = useState<Contact[]>([]);
+  // null until the first load finishes, so the skeleton shows instead of a false empty state.
+  const [contacts, setContacts] = useState<Contact[] | null>(null);
   const [positionNames, setPositionNames] = useState<Record<string, string>>({});
   const [locationNames, setLocationNames] = useState<Record<string, string>>({});
 
@@ -53,6 +55,9 @@ export default function ContactsListScreen({ navigation }: any) {
         style={styles.search}
         elevation={0}
       />
+      {contacts === null ? (
+        <SkeletonList leading="avatar" />
+      ) : (
       <FlatList
         data={contacts}
         keyExtractor={(c) => c.id}
@@ -94,6 +99,7 @@ export default function ContactsListScreen({ navigation }: any) {
           />
         )}
       />
+      )}
       <FAB icon="plus" style={styles.fab} onPress={() => navigation.navigate('ContactForm', {})} />
     </View>
   );

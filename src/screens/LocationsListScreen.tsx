@@ -8,11 +8,13 @@ import { listLocations } from '../db/repositories/locations';
 import { listLocationTypes } from '../db/repositories/locationTypes';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
+import SkeletonList from '../components/Skeleton';
 
 export default function LocationsListScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
-  const [locations, setLocations] = useState<LocationItem[]>([]);
+  // null until the first load finishes, so the skeleton shows instead of a false empty state.
+  const [locations, setLocations] = useState<LocationItem[] | null>(null);
   const [types, setTypes] = useState<LocationType[]>([]);
 
   const load = useCallback(async (q?: string) => {
@@ -41,6 +43,9 @@ export default function LocationsListScreen({ navigation }: any) {
         style={styles.search}
         elevation={0}
       />
+      {locations === null ? (
+        <SkeletonList />
+      ) : (
       <FlatList
         data={locations}
         keyExtractor={(l) => l.id}
@@ -62,6 +67,7 @@ export default function LocationsListScreen({ navigation }: any) {
           />
         )}
       />
+      )}
       <FAB icon="plus" style={styles.fab} onPress={() => navigation.navigate('LocationForm', {})} />
     </View>
   );

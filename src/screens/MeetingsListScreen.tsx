@@ -8,6 +8,7 @@ import { Meeting, MeetingStatus } from '../models/types';
 import { listMeetings } from '../db/repositories/meetings';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
+import SkeletonList from '../components/Skeleton';
 import ContactPickerField from '../components/ContactPickerField';
 import LocationPickerField from '../components/LocationPickerField';
 
@@ -30,7 +31,8 @@ export default function MeetingsListScreen({ navigation }: any) {
   const [filterContactId, setFilterContactId] = useState<string | null>(null);
   const [filterLocationId, setFilterLocationId] = useState<string | null>(null);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  // null until the first load finishes, so the skeleton shows instead of a false "No meetings".
+  const [meetings, setMeetings] = useState<Meeting[] | null>(null);
 
   const load = useCallback(
     async (status: MeetingStatus | 'all', contactId: string | null, locationId: string | null) => {
@@ -100,6 +102,9 @@ export default function MeetingsListScreen({ navigation }: any) {
         </View>
       ) : null}
 
+      {meetings === null ? (
+        <SkeletonList trailing />
+      ) : (
       <FlatList
         data={meetings}
         keyExtractor={(m) => m.id}
@@ -125,6 +130,7 @@ export default function MeetingsListScreen({ navigation }: any) {
           />
         )}
       />
+      )}
       <FAB icon="plus" style={styles.fab} onPress={() => navigation.navigate('MeetingForm', {})} />
     </View>
   );

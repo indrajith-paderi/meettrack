@@ -11,6 +11,7 @@ import { Meeting, MeetingStatus } from '../models/types';
 import { listMeetings } from '../db/repositories/meetings';
 import { shareTextToWhatsApp, buildTodayScheduleShareText } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
+import { Shimmer, SkeletonBlock, SkeletonRows } from '../components/Skeleton';
 import { statusColors } from '../theme/theme';
 import { RootStackParamList } from '../navigation/types';
 
@@ -47,7 +48,20 @@ export default function TodayScreen() {
     }, [load]),
   );
 
-  if (!meetings) return null;
+  if (!meetings) {
+    return (
+      <View style={styles.container}>
+        <AppHeader>
+          <Appbar.Content title="Today" />
+        </AppHeader>
+        <Shimmer style={styles.skeleton}>
+          <SkeletonBlock height={108} radius={20} style={styles.skeletonHero} />
+          <SkeletonBlock width={96} height={16} style={styles.skeletonHeading} />
+          <SkeletonRows rows={4} trailing />
+        </Shimmer>
+      </View>
+    );
+  }
 
   const share = () => shareTextToWhatsApp(buildTodayScheduleShareText(meetings));
 
@@ -123,6 +137,9 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
+  skeleton: { flex: 1, paddingTop: 16 },
+  skeletonHero: { width: undefined, marginHorizontal: 16, marginBottom: 20 },
+  skeletonHeading: { marginHorizontal: 16, marginBottom: 8 },
   body: { padding: 16 },
   hero: {
     backgroundColor: '#2F5DE3',
