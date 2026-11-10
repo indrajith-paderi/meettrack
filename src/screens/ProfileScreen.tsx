@@ -16,6 +16,7 @@ import {
   Divider,
   Switch,
 } from 'react-native-paper';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
@@ -32,6 +33,34 @@ const AVATAR_SIZE = moderateScale(92);
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
+
+// One accent per group, used for both that group's row-icon badges and any matching
+// control color, so a glance at the screen reads as zones rather than a flat list.
+const ACCENTS = {
+  contact: '#2F5DE3', // primary
+  data: '#2F5DE3',
+  security: '#0E8F75', // secondary (teal)
+  manage: '#DB8A33', // tertiary (amber)
+  about: '#6B7280', // neutral slate
+};
+
+type Icon = keyof typeof MaterialCommunityIcons.glyphMap;
+
+function RowIcon({ icon, tint }: { icon: Icon; tint: string }) {
+  return (
+    <View style={[styles.rowIcon, { backgroundColor: tint }]}>
+      <MaterialCommunityIcons name={icon} size={18} color="#FFFFFF" />
+    </View>
+  );
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text variant="labelSmall" style={styles.sectionLabel}>
+      {children.toUpperCase()}
+    </Text>
+  );
+}
 
 export default function ProfileScreen() {
   const navigation = useNavigation<Nav>();
@@ -142,7 +171,7 @@ export default function ProfileScreen() {
         </View>
 
         {editing ? (
-          <Card style={styles.card}>
+          <Card style={styles.card} elevation={2}>
             <Card.Content>
               <TextInput mode="outlined" label="Name" value={name} onChangeText={setName} style={styles.field} />
               <TextInput mode="outlined" label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.field} />
@@ -158,56 +187,63 @@ export default function ProfileScreen() {
             </Card.Content>
           </Card>
         ) : (
-          <Card style={styles.card}>
-            {phone ? (
-              <List.Item
-                title={phone}
-                description="Phone"
-                left={() => <List.Icon icon="phone-outline" />}
-                containerStyle={styles.listRow}
-                onPress={() => Linking.openURL(`tel:${phone}`)}
-              />
-            ) : null}
-            {email ? (
-              <List.Item
-                title={email}
-                description="Email"
-                left={() => <List.Icon icon="email-outline" />}
-                containerStyle={styles.listRow}
-                onPress={() => Linking.openURL(`mailto:${email}`)}
-              />
-            ) : null}
-            {!phone && !email ? (
-              <List.Item
-                title="Add a phone number and email"
-                left={() => <List.Icon icon="pencil-outline" />}
-                onPress={() => setEditing(true)}
-              />
-            ) : null}
-          </Card>
+          <>
+            <SectionLabel>Contact</SectionLabel>
+            <Card style={styles.card} elevation={2}>
+              {phone ? (
+                <List.Item
+                  title={phone}
+                  description="Phone"
+                  left={() => <RowIcon icon="phone-outline" tint={ACCENTS.contact} />}
+                  containerStyle={styles.listRow}
+                  onPress={() => Linking.openURL(`tel:${phone}`)}
+                />
+              ) : null}
+              {phone && email ? <Divider style={styles.rowDivider} /> : null}
+              {email ? (
+                <List.Item
+                  title={email}
+                  description="Email"
+                  left={() => <RowIcon icon="email-outline" tint={ACCENTS.contact} />}
+                  containerStyle={styles.listRow}
+                  onPress={() => Linking.openURL(`mailto:${email}`)}
+                />
+              ) : null}
+              {!phone && !email ? (
+                <List.Item
+                  title="Add a phone number and email"
+                  left={() => <RowIcon icon="pencil-outline" tint={ACCENTS.contact} />}
+                  onPress={() => setEditing(true)}
+                />
+              ) : null}
+            </Card>
+          </>
         )}
 
-        <Card style={styles.card}>
+        <SectionLabel>Your data</SectionLabel>
+        <Card style={styles.card} elevation={2}>
           <Card.Content>
-            <Text variant="titleMedium" style={styles.cardTitle}>Your data</Text>
             <Text variant="bodySmall" style={styles.hint}>
-              Export everything (profile, contacts, events, meetings & notes) to one file. Keep it
+              Export everything (profile, contacts, locations, meetings & notes) to one file. Keep it
               somewhere safe, this is how you move to a new phone.
             </Text>
             <Button
-              mode="outlined"
+              mode="contained-tonal"
               icon="export-variant"
               onPress={exportBackup}
               loading={exporting}
               disabled={exporting}
               style={styles.exportBtn}
+              buttonColor="#E1E8FC"
+              textColor={ACCENTS.data}
             >
               Export backup
             </Button>
           </Card.Content>
         </Card>
 
-        <Card style={styles.card}>
+        <SectionLabel>Security</SectionLabel>
+        <Card style={styles.card} elevation={2}>
           <List.Item
             title="App Lock"
             description={
@@ -216,19 +252,42 @@ export default function ProfileScreen() {
                 : 'Set up a fingerprint, face unlock, or screen lock on your device to use this'
             }
             descriptionNumberOfLines={2}
-            left={() => <List.Icon icon="lock-outline" />}
+            left={() => <RowIcon icon="lock-outline" tint={ACCENTS.security} />}
             right={() => (
               <Switch
                 value={appLockEnabled && appLockAvailable}
                 disabled={!appLockAvailable}
                 onValueChange={toggleAppLock}
+                color={ACCENTS.security}
               />
             )}
             containerStyle={styles.listRow}
           />
         </Card>
 
-        <Card style={styles.card}>
+        <SectionLabel>Manage data</SectionLabel>
+        <Card style={styles.card} elevation={2}>
+          <List.Item
+            title="Location Types"
+            left={() => <RowIcon icon="shape-outline" tint={ACCENTS.manage} />}
+            onPress={() => navigation.navigate('ManageMasters', { kind: 'locationType' })}
+          />
+          <Divider style={styles.rowDivider} />
+          <List.Item
+            title="Departments"
+            left={() => <RowIcon icon="sitemap-outline" tint={ACCENTS.manage} />}
+            onPress={() => navigation.navigate('ManageMasters', { kind: 'department' })}
+          />
+          <Divider style={styles.rowDivider} />
+          <List.Item
+            title="Positions"
+            left={() => <RowIcon icon="briefcase-outline" tint={ACCENTS.manage} />}
+            onPress={() => navigation.navigate('ManageMasters', { kind: 'position' })}
+          />
+        </Card>
+
+        <SectionLabel>About</SectionLabel>
+        <Card style={styles.card} elevation={2}>
           <Card.Content style={styles.aboutContent}>
             <Text variant="titleMedium" style={styles.appName}>{APP_NAME}</Text>
             <Text variant="bodySmall" style={styles.version}>Version {APP_VERSION}</Text>
@@ -237,17 +296,19 @@ export default function ProfileScreen() {
           <Divider />
           <List.Item
             title="Privacy Policy"
-            left={() => <List.Icon icon="shield-check-outline" />}
+            left={() => <RowIcon icon="shield-check-outline" tint={ACCENTS.about} />}
             onPress={() => navigation.navigate('LegalDoc', { kind: 'privacy' })}
           />
+          <Divider style={styles.rowDivider} />
           <List.Item
             title="Terms & Conditions"
-            left={() => <List.Icon icon="file-document-outline" />}
+            left={() => <RowIcon icon="file-document-outline" tint={ACCENTS.about} />}
             onPress={() => navigation.navigate('LegalDoc', { kind: 'terms' })}
           />
+          <Divider style={styles.rowDivider} />
           <List.Item
             title="Open Source Licenses"
-            left={() => <List.Icon icon="certificate-outline" />}
+            left={() => <RowIcon icon="certificate-outline" tint={ACCENTS.about} />}
             onPress={() => navigation.navigate('Licenses')}
           />
         </Card>
@@ -262,17 +323,37 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F8FC' },
   body: { paddingHorizontal: 16, paddingTop: 20 },
-  hero: { alignItems: 'center', marginBottom: 20 },
+  hero: { alignItems: 'center', marginBottom: 24 },
   photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
   photoBtn: { position: 'absolute', right: -6, bottom: -6, margin: 0, backgroundColor: '#fff' },
   heroTextCol: { alignItems: 'center', marginTop: 14 },
   heroName: { fontWeight: '700', color: '#1C1E26' },
   heroSub: { marginTop: 4, color: '#6B7280' },
-  card: { borderRadius: 16, marginBottom: 14 },
+  sectionLabel: {
+    color: '#9AA3B5',
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    marginLeft: 6,
+    marginBottom: 8,
+    marginTop: 4,
+  },
+  card: { borderRadius: 16, marginBottom: 20, backgroundColor: '#FFFFFF' },
+  rowDivider: { marginLeft: 66 },
+  // marginLeft is required: List.Item has no left padding of its own. It hands the inset to
+  // the `left` element via a style prop (which List.Icon applies, but a custom view does not),
+  // so without this the badge sits flush against the card edge.
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    marginLeft: 16,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   listRow: { alignItems: 'center' },
-  cardTitle: { marginBottom: 8 },
-  hint: { color: '#9AA3B5', marginBottom: 12 },
+  hint: { color: '#9AA3B5', marginBottom: 14 },
   exportBtn: { borderRadius: 12 },
   field: { marginBottom: 12 },
   fieldLast: { marginBottom: 4 },
