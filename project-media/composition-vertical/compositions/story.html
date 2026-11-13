@@ -1,0 +1,274 @@
+<template>
+<style>.light{--bg:#F7F8FC;--surface:#FFFFFF;--card:#FFFFFF;--cardBorder:transparent;--on:#1C1E26;--muted:#6B7280;--faint:#9AA3B5;--iconFaint:#C3C9DC;--divider:#E9EBF3;--primary:#2F5DE3;--onPrimary:#FFFFFF;--pc:#E1E8FC;--opc:#102A6B;--sc:#D4F1EA;--osc:#063A30;--chip:#EEF1FB;--osv:#4A4D5A;--success:#0E8F75;--successC:#D4F1EA;--warning:#DB8A33;--warningC:#FBE5CA;--follow:#6457C6;--followC:#E7E4FA;--errorC:#FBE2E2;--halo1:#EEF2FD;--halo2:#E1E8FC;--subtle:#F2F4FD;}.dark{--bg:#101522;--surface:#1C2333;--card:#1C2333;--cardBorder:#2A3346;--on:#F1F3F9;--muted:#8A93A6;--faint:#6B7488;--iconFaint:#465066;--divider:#2A3346;--primary:#8DAAFF;--onPrimary:#0B1A4A;--pc:#1F3270;--opc:#DCE4FF;--sc:#0F3B32;--osc:#BFEFE0;--chip:#232B3D;--osv:#AAB3C3;--success:#54C9A5;--successC:#0F3B32;--warning:#F2B766;--warningC:#4A3415;--follow:#A99AF5;--followC:#2E2860;--errorC:#4D1F24;--halo1:#151C2E;--halo2:#1A2440;--subtle:#232B3D;}
+@font-face{font-family:'MDI';src:url('assets/fonts/MaterialCommunityIcons.ttf') format('truetype');}
+.mdi{font-family:'MDI';font-style:normal;line-height:1;display:inline-block;}
+.phone{position:absolute;width:432px;height:898px;border-radius:64px;background:#0B0E16;padding:14px;
+  box-shadow:0 40px 90px rgba(16,21,34,.28),0 0 0 2px #2A3040 inset;}
+.screen{position:relative;width:404px;height:870px;border-radius:50px;overflow:hidden;background:var(--bg);
+  font-family:Roboto,sans-serif;color:var(--on);}
+.layer{position:absolute;inset:0;}
+.status{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;justify-content:space-between;
+  padding:6px 30px 0;font-size:14px;font-weight:500;color:var(--on);z-index:5;}
+.status .r{display:flex;gap:5px;align-items:center;}
+.appbar{position:absolute;left:0;right:0;top:0;height:98px;padding-top:34px;background:var(--surface);
+  border-bottom:1px solid var(--divider);display:flex;align-items:center;padding-left:20px;padding-right:12px;}
+.appbar .t{flex:1;font-size:22px;}
+.content{position:absolute;left:0;right:0;top:98px;bottom:72px;padding:16px;}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--surface);border-top:1px solid var(--divider);
+  display:flex;padding-bottom:12px;z-index:4;}
+.tab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;color:var(--faint);}
+.tab .on{color:var(--primary);}
+.tab .stack{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.tab .act{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--primary);}
+.ripple{position:absolute;width:64px;height:64px;border-radius:32px;background:var(--divider);opacity:0;}
+.card{background:var(--card);border:1px solid var(--cardBorder);border-radius:20px;overflow:hidden;}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0;height:50px;color:var(--osv);}
+.mh .m{font-size:16px;font-weight:700;color:var(--on);}
+.wk{display:flex;padding:2px 8px 4px;}
+.wk span{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--faint);}
+.wk span.we{color:var(--muted);}
+.grid{display:flex;flex-wrap:wrap;padding:0 8px 10px;}
+.cell{width:calc(100%/7);height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+.dc{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--on);position:relative;}
+.dc.today{border:1.5px solid var(--primary);color:var(--primary);font-weight:700;}
+.sel{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:17px;background:var(--primary);color:var(--onPrimary);
+  font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.dots{display:flex;gap:3px;height:5px;margin-top:2px;}
+.dot{width:5px;height:5px;border-radius:3px;}
+.ah{display:flex;align-items:baseline;justify-content:space-between;margin:16px 4px 10px;}
+.ah .t{font-size:16px;font-weight:700;}
+.ah .t span{font-weight:400;color:var(--muted);}
+.ah .c{font-size:12px;color:var(--muted);}
+.empty{display:flex;flex-direction:column;align-items:center;padding:22px 16px;}
+.empty .x{color:var(--muted);font-size:14px;margin-top:8px;}
+.tonal{margin-top:14px;background:var(--sc);color:var(--osc);border-radius:20px;height:40px;padding:0 20px 0 16px;
+  display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;}
+.li{display:flex;align-items:center;padding:12px 12px 12px 16px;gap:16px;}
+.li .tx{flex:1;min-width:0;}
+.li .a{font-size:16px;}
+.li .b{font-size:14px;color:var(--muted);margin-top:2px;white-space:nowrap;}
+.badge{height:28px;padding:0 10px;border-radius:8px;display:flex;align-items:center;font-size:12px;font-weight:600;}
+.hr{height:1px;background:var(--divider);margin-left:56px;}
+/* launch intro */
+.intro{background:var(--bg);display:flex;align-items:center;justify-content:center;}
+.halo{position:absolute;border-radius:50%;}
+.intro .cap{position:absolute;left:24px;right:24px;top:50%;margin-top:112px;text-align:center;}
+.intro .n{font-size:28px;font-weight:700;color:var(--on);}
+.intro .tg{margin-top:6px;font-size:14px;color:var(--muted);line-height:20px;}
+.intro .by{margin-top:10px;font-size:10px;letter-spacing:.6px;color:var(--faint);}
+/* profile */
+.hero{display:flex;flex-direction:column;align-items:center;padding-top:12px;margin-bottom:26px;}
+.av{width:96px;height:96px;border-radius:48px;background:var(--pc);color:var(--opc);font-size:40px;display:flex;
+  align-items:center;justify-content:center;position:relative;}
+.cam{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:15px;background:var(--primary);
+  border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;}
+.pname{margin-top:14px;font-size:24px;font-weight:700;}
+.edit{margin-top:4px;color:var(--primary);font-size:14px;font-weight:500;display:flex;align-items:center;}
+.gt{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.8px;margin:0 0 8px 6px;}
+.grp{background:var(--card);border:1px solid var(--cardBorder);border-radius:18px;overflow:hidden;margin-bottom:20px;}
+.row{display:flex;align-items:center;height:58px;padding:0 12px 0 14px;}
+.tile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
+.row .rt{flex:1;margin-left:14px;font-size:16px;}
+.row .rd{font-size:12px;color:var(--muted);margin-top:2px;}
+.row .rv{color:var(--muted);font-size:14px;margin-right:2px;}
+.rdiv{height:1px;background:var(--divider);margin-left:64px;}
+.foot{text-align:center;color:var(--faint);font-size:11px;}
+/* list screens */
+.lc{position:absolute;left:0;right:0;top:98px;bottom:72px;}
+.chips{display:flex;gap:8px;padding:12px 16px 6px;overflow:hidden;}
+.chipf{height:32px;padding:0 14px;border-radius:8px;display:flex;align-items:center;font-size:14px;white-space:nowrap;
+  border:1px solid var(--divider);background:var(--card);color:var(--osv);}
+.chipf.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);}
+.sb{margin:10px 16px;height:52px;border-radius:16px;background:var(--chip);display:flex;align-items:center;gap:14px;
+  padding:0 16px;color:var(--osv);font-size:16px;}
+.sb span{color:var(--muted);}
+.item{background:var(--card);border:1px solid var(--cardBorder);margin:4px 12px;border-radius:14px;display:flex;
+  align-items:center;gap:16px;padding:10px 12px 10px 16px;min-height:68px;}
+.item .tx{flex:1;min-width:0;}
+.item .a{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item .b{font-size:14px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.avt{width:44px;height:44px;border-radius:22px;background:var(--primary);color:var(--onPrimary);display:flex;
+  align-items:center;justify-content:center;font-size:20px;margin-left:-4px;}
+.tagc{height:28px;padding:0 10px;border-radius:8px;background:var(--chip);color:var(--osv);font-size:12px;display:flex;align-items:center;}
+.fab{position:absolute;right:20px;bottom:24px;width:56px;height:56px;border-radius:16px;background:var(--primary);
+  color:var(--onPrimary);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.18);}
+
+#root{position:absolute;inset:0;overflow:hidden;font-family:Roboto,sans-serif;}
+.stage{position:absolute;inset:0;}
+.ground{position:absolute;inset:0;}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;}
+.cap{position:absolute;}
+.h{font-weight:700;letter-spacing:-1px;line-height:1.05;}
+.s{line-height:1.35;margin-top:18px;}
+.hl{color:#2F5DE3;}
+</style>
+<div id="root" data-composition-id="story" data-width="1080" data-height="1920">
+  <div class="stage light" id="st-light">
+    <div class="ground" style="background:#F7F8FC"></div>
+    <div class="glow" id="glow-l" style="left:90px;top:757.78px;background:radial-gradient(circle,rgba(47,93,227,.20) 0%,rgba(47,93,227,0) 65%)"></div>
+    <div class="phone light" id="pl" data-layout-ignore style="left:226.62px;top:540.98px;zoom:1.22;"><div class="screen"><div class="status"><span>9:41</span><span class="r"><i class="mdi" style="font-size:15px;color:currentColor;">&#985278;</i><i class="mdi" style="font-size:15px;color:currentColor;">&#984489;</i><i class="mdi" style="font-size:15px;color:currentColor;">&#983169;</i></span></div><div class="layer" id="pl-meet"><div class="appbar"><span class="t">Meetings</span><span style="color:var(--osv)"><i class="mdi" style="font-size:24px;color:currentColor;">&#983603;</i></span></div><div class="lc"><div class="chips"><div class="chipf on">All</div><div class="chipf">Scheduled</div><div class="chipf">Closed</div><div class="chipf">Rescheduled</div><div class="chipf">Follow-up</div></div><div style="padding-top:6px"><div class="item" id="pl-mi0"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986076;</i><div class="tx"><div class="a">Quarterly review</div><div class="b">13 Nov 2026, 10:30 AM · Head office</div></div><div class="badge" style="background:var(--pc);color:var(--primary)">Scheduled</div></div><div class="item" id="pl-mi1"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986608;</i><div class="tx"><div class="a">Vendor call</div><div class="b">12 Nov 2026, 04:00 PM</div></div><div class="badge" style="background:var(--successC);color:var(--success)">Closed</div></div><div class="item" id="pl-mi2"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Site visit</div><div class="b">10 Nov 2026, 11:00 AM · Warehouse</div></div><div class="badge" style="background:var(--warningC);color:var(--warning)">Rescheduled</div></div><div class="item" id="pl-mi3"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986076;</i><div class="tx"><div class="a">Design sync</div><div class="b">05 Nov 2026, 02:30 PM · Online</div></div><div class="badge" style="background:var(--followC);color:var(--follow)">Follow-up</div></div><div class="item" id="pl-mi4"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Client lunch</div><div class="b">03 Nov 2026, 01:00 PM · City Mall</div></div><div class="badge" style="background:var(--successC);color:var(--success)">Closed</div></div><div class="item" id="pl-mi5"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986608;</i><div class="tx"><div class="a">Supplier follow-up</div><div class="b">02 Nov 2026, 09:30 AM</div></div><div class="badge" style="background:var(--followC);color:var(--follow)">Follow-up</div></div></div><div class="fab"><i class="mdi" style="font-size:24px;color:currentColor;">&#984085;</i></div></div></div><div class="layer" id="pl-loc"><div class="appbar"><span class="t">Locations</span></div><div class="lc"><div class="sb"><i class="mdi" style="font-size:22px;color:currentColor;">&#983881;</i><span>Search locations...</span></div><div class="item" id="pl-li0"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Head office</div><div class="b">Office · Ernakulam · Kerala</div></div></div><div class="item" id="pl-li1"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Warehouse</div><div class="b">Storage · Aluva · Kerala</div></div></div><div class="item" id="pl-li2"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">City Mall</div><div class="b">Retail · Kochi · Kerala</div></div></div><div class="item" id="pl-li3"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Tech Park</div><div class="b">Office · Kakkanad · Kerala</div></div></div><div class="item" id="pl-li4"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Riverside Branch</div><div class="b">Branch · Thrissur · Kerala</div></div></div><div class="item" id="pl-li5"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Harbour Depot</div><div class="b">Storage · Kochi · Kerala</div></div></div><div class="fab"><i class="mdi" style="font-size:24px;color:currentColor;">&#984085;</i></div></div></div><div class="layer" id="pl-con"><div class="appbar"><span class="t">Contacts</span><span style="color:var(--osv)"><i class="mdi" style="font-size:24px;color:currentColor;">&#989289;</i></span></div><div class="lc"><div class="sb"><i class="mdi" style="font-size:22px;color:currentColor;">&#983881;</i><span>Search contacts...</span></div><div class="item" id="pl-ci0"><div class="avt">P</div><div class="tx"><div class="a">Priya Menon</div><div class="b">Manager · Head office</div></div><div class="tagc">Client</div></div><div class="item" id="pl-ci1"><div class="avt">R</div><div class="tx"><div class="a">Rahul Nair</div><div class="b">Engineer · Tech Park</div></div></div><div class="item" id="pl-ci2"><div class="avt">D</div><div class="tx"><div class="a">Divya Thomas</div><div class="b">Director · City Mall</div></div><div class="tagc">Partner</div></div><div class="item" id="pl-ci3"><div class="avt">A</div><div class="tx"><div class="a">Arjun Das</div><div class="b">Supervisor · Warehouse</div></div></div><div class="item" id="pl-ci4"><div class="avt">M</div><div class="tx"><div class="a">Meera Pillai</div><div class="b">Consultant · Riverside Branch</div></div><div class="tagc">Client</div></div><div class="item" id="pl-ci5"><div class="avt">V</div><div class="tx"><div class="a">Vivek Iyer</div><div class="b">Accountant · Head office</div></div></div><div class="fab"><i class="mdi" style="font-size:24px;color:currentColor;">&#984085;</i></div></div></div><div class="layer" id="pl-cal"><div class="appbar"><span class="t">Calendar</span><span id="pl-wa" style="opacity:0;color:var(--osv)"><i class="mdi" style="font-size:24px;color:currentColor;">&#984483;</i></span></div><div class="content"><div class="card"><div class="mh"><i class="mdi" style="font-size:24px;color:currentColor;">&#983361;</i><span class="m">November 2026</span><i class="mdi" style="font-size:24px;color:currentColor;">&#983362;</i></div><div class="wk"><span class="">M</span><span class="">T</span><span class="">W</span><span class="">T</span><span class="">F</span><span class="we">S</span><span class="we">S</span></div><div class="grid"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="dc">1</div><div class="dots"></div></div><div class="cell"><div class="dc">2</div><div class="dots"></div></div><div class="cell"><div class="dc">3</div><div class="dots" id="pl-dots3"><div class="dot" style="background:var(--success)"></div></div></div><div class="cell"><div class="dc">4</div><div class="dots"></div></div><div class="cell"><div class="dc">5</div><div class="dots" id="pl-dots5"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="dc">6</div><div class="dots"></div></div><div class="cell"><div class="dc">7</div><div class="dots"></div></div><div class="cell"><div class="dc">8</div><div class="dots"></div></div><div class="cell"><div class="dc">9</div><div class="dots"></div></div><div class="cell"><div class="dc">10</div><div class="dots" id="pl-dots10"><div class="dot" style="background:var(--warning)"></div><div class="dot" style="background:var(--success)"></div></div></div><div class="cell"><div class="dc">11</div><div class="dots"></div></div><div class="cell"><div class="dc">12</div><div class="dots"></div></div><div class="cell"><div class="dc today">13<div class="sel" id="pl-sel13" style="opacity:1">13</div></div><div class="dots"></div></div><div class="cell"><div class="dc">14</div><div class="dots"></div></div><div class="cell"><div class="dc">15</div><div class="dots"></div></div><div class="cell"><div class="dc">16</div><div class="dots"></div></div><div class="cell"><div class="dc">17</div><div class="dots" id="pl-dots17"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="ripple" id="pl-rip18" style="width:44px;height:44px;border-radius:22px"></div><div class="dc">18<div class="sel" id="pl-sel18" style="opacity:0">18</div></div><div class="dots" id="pl-dots18"><div class="dot" style="background:var(--primary)"></div><div class="dot" style="background:var(--follow)"></div></div></div><div class="cell"><div class="dc">19</div><div class="dots"></div></div><div class="cell"><div class="dc">20</div><div class="dots"></div></div><div class="cell"><div class="dc">21</div><div class="dots"></div></div><div class="cell"><div class="dc">22</div><div class="dots"></div></div><div class="cell"><div class="dc">23</div><div class="dots"></div></div><div class="cell"><div class="dc">24</div><div class="dots" id="pl-dots24"><div class="dot" style="background:var(--follow)"></div></div></div><div class="cell"><div class="dc">25</div><div class="dots"></div></div><div class="cell"><div class="dc">26</div><div class="dots" id="pl-dots26"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="dc">27</div><div class="dots"></div></div><div class="cell"><div class="dc">28</div><div class="dots"></div></div><div class="cell"><div class="dc">29</div><div class="dots"></div></div><div class="cell"><div class="dc">30</div><div class="dots"></div></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div><div style="position:relative"><div id="pl-ag-empty"><div class="ah"><div class="t">Today<span>  13 Nov</span></div></div><div class="card"><div class="empty"><i class="mdi" style="font-size:36px;color:var(--iconFaint);">&#985958;</i><div class="x">Nothing scheduled</div><div class="tonal"><i class="mdi" style="font-size:18px;color:currentColor;">&#984085;</i>Schedule a meeting</div></div></div></div><div style="position:absolute;left:0;right:0;top:0"><div id="pl-ag-18" style="opacity:0"><div class="ah"><div class="t">Wednesday<span>  18 Nov</span></div><div class="c">2 meetings</div></div><div class="card"><div class="li"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986076;</i><div class="tx"><div class="a">Client review</div><div class="b">10:30 AM · Head office</div></div><div class="badge" style="background:var(--pc);color:var(--primary)">Scheduled</div></div><div class="hr"></div><div class="li"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Site visit</div><div class="b">03:00 PM · Warehouse</div></div><div class="badge" style="background:var(--followC);color:var(--follow)">Follow-up</div></div></div></div></div></div></div></div><div class="tabbar"><div class="tab"><div class="stack"><span id="pl-ico-Meetings"><i class="mdi" style="font-size:24px;color:currentColor;">&#983055;</i></span><span>Meetings</span><div class="act" id="pl-act-Meetings" style="opacity:1"><span id="pl-aico-Meetings"><i class="mdi" style="font-size:24px;color:currentColor;">&#983055;</i></span><span>Meetings</span></div></div></div><div class="tab"><div class="ripple" id="pl-rip-Locations"></div><div class="stack"><span id="pl-ico-Locations"><i class="mdi" style="font-size:24px;color:currentColor;">&#985049;</i></span><span>Locations</span><div class="act" id="pl-act-Locations" style="opacity:0"><span id="pl-aico-Locations"><i class="mdi" style="font-size:24px;color:currentColor;">&#985049;</i></span><span>Locations</span></div></div></div><div class="tab"><div class="ripple" id="pl-rip-Contacts"></div><div class="stack"><span id="pl-ico-Contacts"><i class="mdi" style="font-size:24px;color:currentColor;">&#985944;</i></span><span>Contacts</span><div class="act" id="pl-act-Contacts" style="opacity:0"><span id="pl-aico-Contacts"><i class="mdi" style="font-size:24px;color:currentColor;">&#985944;</i></span><span>Contacts</span></div></div></div><div class="tab"><div class="ripple" id="pl-rip-Calendar"></div><div class="stack"><span id="pl-ico-Calendar"><i class="mdi" style="font-size:24px;color:currentColor;">&#986648;</i></span><span>Calendar</span><div class="act" id="pl-act-Calendar" style="opacity:0"><span id="pl-aico-Calendar"><i class="mdi" style="font-size:24px;color:currentColor;">&#986648;</i></span><span>Calendar</span></div></div></div><div class="tab"><div class="stack"><span id="pl-ico-Profile"><i class="mdi" style="font-size:24px;color:currentColor;">&#985941;</i></span><span>Profile</span></div></div></div><div class="layer intro" id="pl-intro"><div class="halo" id="pl-h1" style="width:264px;height:264px;background:var(--halo1)"></div><div class="halo" id="pl-h2" style="width:200px;height:200px;background:var(--halo2)"></div><img id="pl-logo" src="assets/img/splash-logo.png" style="position:absolute;width:200px;height:200px"><div class="cap" id="pl-cap"><div class="n">MeetTrack</div><div class="tg">Contacts, locations and meetings, all on your device.</div><div class="by" id="pl-by">By Indrajith</div></div></div></div></div>
+    <div class="light" id="apl" data-layout-ignore style="position:absolute;left:190px;top:1140px;width:560px"><div style="zoom:1.25;box-shadow:0 30px 80px rgba(16,21,34,.35);border-radius:22px;"><div class="screen" style="width:auto;height:auto;border-radius:0;overflow:visible;background:transparent"><div class="gt">THEME</div><div class="grp" style="margin:0;position:relative"><div class="row" style="height:64px" id="apl-optSystem"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984334;</i></div><div class="rt">System<div class="rd">Match your phone’s setting</div></div><i class="mdi" style="font-size:22px;color:var(--primary);">&#984126;</i></div><div class="rdiv"></div><div class="row" style="height:64px" id="apl-optLight"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984488;</i></div><div class="rt">Light<div class="rd">Always use the light theme</div></div><i class="mdi" style="font-size:22px;color:var(--faint);">&#984125;</i></div><div class="rdiv"></div><div class="row" style="height:64px" id="apl-optDark"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984468;</i></div><div class="rt">Dark<div class="rd">Always use the dark theme</div></div><i class="mdi" style="font-size:22px;color:var(--faint);">&#984125;</i></div></div></div></div></div>
+  </div>
+  <div class="stage dark" id="st-dark" data-layout-allow-occlusion style="clip-path:polygon(1560px 0px,1560px 0px,1560px 1920px,1160px 1920px)">
+    <div class="ground" style="background:#101522"></div>
+    <div class="glow" id="glow-d" style="left:90px;top:757.78px;background:radial-gradient(circle,rgba(141,170,255,.20) 0%,rgba(141,170,255,0) 65%)"></div>
+    <div class="phone dark" id="pd" data-layout-ignore style="left:226.62px;top:540.98px;zoom:1.22;"><div class="screen"><div class="status"><span>9:41</span><span class="r"><i class="mdi" style="font-size:15px;color:currentColor;">&#985278;</i><i class="mdi" style="font-size:15px;color:currentColor;">&#984489;</i><i class="mdi" style="font-size:15px;color:currentColor;">&#983169;</i></span></div><div class="layer" id="pd-cal"><div class="appbar"><span class="t">Calendar</span><span id="pd-wa" style="opacity:1;color:var(--osv)"><i class="mdi" style="font-size:24px;color:currentColor;">&#984483;</i></span></div><div class="content"><div class="card"><div class="mh"><i class="mdi" style="font-size:24px;color:currentColor;">&#983361;</i><span class="m">November 2026</span><i class="mdi" style="font-size:24px;color:currentColor;">&#983362;</i></div><div class="wk"><span class="">M</span><span class="">T</span><span class="">W</span><span class="">T</span><span class="">F</span><span class="we">S</span><span class="we">S</span></div><div class="grid"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="dc">1</div><div class="dots"></div></div><div class="cell"><div class="dc">2</div><div class="dots"></div></div><div class="cell"><div class="dc">3</div><div class="dots"><div class="dot" style="background:var(--success)"></div></div></div><div class="cell"><div class="dc">4</div><div class="dots"></div></div><div class="cell"><div class="dc">5</div><div class="dots"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="dc">6</div><div class="dots"></div></div><div class="cell"><div class="dc">7</div><div class="dots"></div></div><div class="cell"><div class="dc">8</div><div class="dots"></div></div><div class="cell"><div class="dc">9</div><div class="dots"></div></div><div class="cell"><div class="dc">10</div><div class="dots"><div class="dot" style="background:var(--warning)"></div><div class="dot" style="background:var(--success)"></div></div></div><div class="cell"><div class="dc">11</div><div class="dots"></div></div><div class="cell"><div class="dc">12</div><div class="dots"></div></div><div class="cell"><div class="dc today">13</div><div class="dots"></div></div><div class="cell"><div class="dc">14</div><div class="dots"></div></div><div class="cell"><div class="dc">15</div><div class="dots"></div></div><div class="cell"><div class="dc">16</div><div class="dots"></div></div><div class="cell"><div class="dc">17</div><div class="dots"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="dc">18<div class="sel">18</div></div><div class="dots"><div class="dot" style="background:var(--primary)"></div><div class="dot" style="background:var(--follow)"></div></div></div><div class="cell"><div class="dc">19</div><div class="dots"></div></div><div class="cell"><div class="dc">20</div><div class="dots"></div></div><div class="cell"><div class="dc">21</div><div class="dots"></div></div><div class="cell"><div class="dc">22</div><div class="dots"></div></div><div class="cell"><div class="dc">23</div><div class="dots"></div></div><div class="cell"><div class="dc">24</div><div class="dots"><div class="dot" style="background:var(--follow)"></div></div></div><div class="cell"><div class="dc">25</div><div class="dots"></div></div><div class="cell"><div class="dc">26</div><div class="dots"><div class="dot" style="background:var(--primary)"></div></div></div><div class="cell"><div class="dc">27</div><div class="dots"></div></div><div class="cell"><div class="dc">28</div><div class="dots"></div></div><div class="cell"><div class="dc">29</div><div class="dots"></div></div><div class="cell"><div class="dc">30</div><div class="dots"></div></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div><div id="pd-ag-18"><div class="ah"><div class="t">Wednesday<span>  18 Nov</span></div><div class="c">2 meetings</div></div><div class="card"><div class="li"><i class="mdi" style="font-size:24px;color:var(--osv);">&#986076;</i><div class="tx"><div class="a">Client review</div><div class="b">10:30 AM · Head office</div></div><div class="badge" style="background:var(--pc);color:var(--primary)">Scheduled</div></div><div class="hr"></div><div class="li"><i class="mdi" style="font-size:24px;color:var(--osv);">&#985049;</i><div class="tx"><div class="a">Site visit</div><div class="b">03:00 PM · Warehouse</div></div><div class="badge" style="background:var(--followC);color:var(--follow)">Follow-up</div></div></div></div></div></div><div class="layer" id="pd-prof"><div class="appbar"><span class="t">Profile</span></div><div class="content" style="padding-top:22px"><div class="hero" id="pd-hero"><div class="av">A<div class="cam"><i class="mdi" style="font-size:14px;color:var(--onPrimary);">&#983296;</i></div></div><div class="pname">Anika Rao</div><div class="edit">Edit profile<i class="mdi" style="font-size:16px;color:currentColor;">&#983362;</i></div></div><div class="gt">PREFERENCES</div><div class="grp"><div class="row" id="pd-row0"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#986636;</i></div><span class="rt">Appearance</span><span class="rv">Dark</span><i class="mdi" style="font-size:22px;color:var(--faint);">&#983362;</i></div><div class="rdiv"></div><div class="row" id="pd-row1"><div class="tile" style="background:var(--successC)"><i class="mdi" style="font-size:19px;color:var(--success);">&#983873;</i></div><span class="rt">App Lock</span><span class="rv">On</span><i class="mdi" style="font-size:22px;color:var(--faint);">&#983362;</i></div></div><div class="gt">DATA</div><div class="grp"><div class="row" id="pd-row2"><div class="tile" style="background:var(--warningC)"><i class="mdi" style="font-size:19px;color:var(--warning);">&#983673;</i></div><span class="rt">Manage lists</span><i class="mdi" style="font-size:22px;color:var(--faint);">&#983362;</i></div><div class="rdiv"></div><div class="row" id="pd-row3"><div class="tile" style="background:var(--pc)"><i class="mdi" style="font-size:19px;color:var(--primary);">&#985982;</i></div><span class="rt">Backup &amp; restore</span><i class="mdi" style="font-size:22px;color:var(--faint);">&#983362;</i></div></div><div class="grp"><div class="row" id="pd-row4"><div class="tile" style="background:var(--chip)"><i class="mdi" style="font-size:19px;color:var(--muted);">&#983805;</i></div><span class="rt">About MeetTrack</span><i class="mdi" style="font-size:22px;color:var(--faint);">&#983362;</i></div></div><div class="foot">MeetTrack · By Indrajith</div></div></div><div class="tabbar"><div class="tab"><div class="stack"><span id="pd-ico-Meetings"><i class="mdi" style="font-size:24px;color:currentColor;">&#983055;</i></span><span>Meetings</span></div></div><div class="tab"><div class="stack"><span id="pd-ico-Locations"><i class="mdi" style="font-size:24px;color:currentColor;">&#985049;</i></span><span>Locations</span></div></div><div class="tab"><div class="stack"><span id="pd-ico-Contacts"><i class="mdi" style="font-size:24px;color:currentColor;">&#985944;</i></span><span>Contacts</span></div></div><div class="tab"><div class="stack"><span id="pd-ico-Calendar"><i class="mdi" style="font-size:24px;color:currentColor;">&#986648;</i></span><span>Calendar</span><div class="act" id="pd-act-Calendar" style="opacity:1"><span id="pd-aico-Calendar"><i class="mdi" style="font-size:24px;color:currentColor;">&#986648;</i></span><span>Calendar</span></div></div></div><div class="tab"><div class="ripple" id="pd-rip-Profile"></div><div class="stack"><span id="pd-ico-Profile"><i class="mdi" style="font-size:24px;color:currentColor;">&#985941;</i></span><span>Profile</span><div class="act" id="pd-act-Profile" style="opacity:0"><span id="pd-aico-Profile"><i class="mdi" style="font-size:24px;color:currentColor;">&#985941;</i></span><span>Profile</span></div></div></div></div></div></div>
+    <div class="dark" id="apd" data-layout-ignore style="position:absolute;left:190px;top:1140px;width:560px"><div style="zoom:1.25;box-shadow:0 30px 80px rgba(16,21,34,.35);border-radius:22px;"><div class="screen" style="width:auto;height:auto;border-radius:0;overflow:visible;background:transparent"><div class="gt">THEME</div><div class="grp" style="margin:0;position:relative"><div class="row" style="height:64px" id="apd-optSystem"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984334;</i></div><div class="rt">System<div class="rd">Match your phone’s setting</div></div><i class="mdi" style="font-size:22px;color:var(--faint);">&#984125;</i></div><div class="rdiv"></div><div class="row" style="height:64px" id="apd-optLight"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984488;</i></div><div class="rt">Light<div class="rd">Always use the light theme</div></div><i class="mdi" style="font-size:22px;color:var(--faint);">&#984125;</i></div><div class="rdiv"></div><div class="row" style="height:64px" id="apd-optDark"><div class="tile" style="background:var(--followC)"><i class="mdi" style="font-size:19px;color:var(--follow);">&#984468;</i></div><div class="rt">Dark<div class="rd">Always use the dark theme</div></div><i class="mdi" style="font-size:22px;color:var(--primary);">&#984126;</i></div></div></div></div></div>
+  </div>
+  <div class="cap clip" id="c1" data-start="0" data-duration="3.45" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#1C1E26"><div class="h" id="c1h" style="font-size:84px"><span class="hl">MeetTrack</span></div><div class="s" id="c1s" style="color:#6B7280;font-size:40px">Track meetings, contacts and locations.</div></div>
+  <div class="cap clip" id="c2" data-start="3.7" data-duration="2.05" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#1C1E26"><div class="h" id="c2h" style="font-size:84px"><span class="hl">Meetings</span></div><div class="s" id="c2s" style="color:#6B7280;font-size:40px">Scheduled, closed, follow-up.</div></div>
+  <div class="cap clip" id="c3" data-start="5.8" data-duration="2.05" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#1C1E26"><div class="h" id="c3h" style="font-size:84px"><span class="hl">Locations</span></div><div class="s" id="c3s" style="color:#6B7280;font-size:40px">Every place you meet.</div></div>
+  <div class="cap clip" id="c4" data-start="7.91" data-duration="2.05" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#1C1E26"><div class="h" id="c4h" style="font-size:84px"><span class="hl">Contacts</span></div><div class="s" id="c4s" style="color:#6B7280;font-size:40px">Import straight from your phone.</div></div>
+  <div class="cap clip" id="c5" data-start="10.01" data-duration="2.55" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#1C1E26"><div class="h" id="c5h" style="font-size:84px"><span class="hl">Calendar</span></div><div class="s" id="c5s" style="color:#6B7280;font-size:40px">Dots mark every meeting day.</div></div>
+  <div class="cap clip" id="c6" data-start="12.95" data-duration="2.25" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#F1F3F9"><div class="h" id="c6h" style="font-size:84px"><span style="color:#8DAAFF">Dark</span> mode</div><div class="s" id="c6s" style="color:#AAB3C3;font-size:40px">System, Light or Dark.</div></div>
+  <div class="cap clip" id="c7" data-start="15.28" data-duration="3.1" data-track-index="2" style="left:80px;top:330px;width:920px;text-align:center;color:#F1F3F9"><div class="h" id="c7h" style="font-size:84px">A cleaner <span style="color:#8DAAFF">Profile</span></div><div class="s" id="c7s" style="color:#AAB3C3;font-size:40px">Every setting, one tap away.</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const blurIn = (s, t, d = 0.2) => tl.fromTo(s, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power4.out" }, t);
+const blurOut = (s, t) => tl.to(s, { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, t);
+const captionAt = (id, t, out) => { blurIn("#" + id + "h", t); blurIn("#" + id + "s", t + 0.15); blurOut("#" + id, out); };
+const rows = (ids, t) => tl.fromTo(ids, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: 0.05 }, t);
+// The app's own tab switch (MainTabs.tsx): 200ms fade + 14px shift, active icon eases 1 -> 1.12.
+const tabSwitch = (p, from, to, fromLayer, toLayer, t) => {
+  tl.fromTo(`#${p}-rip-${to}`, { scale: 0.3, opacity: 0.9 }, { scale: 1.3, opacity: 0, duration: 0.5, ease: "power2.out" }, t);
+  tl.to(`#${p}-act-${from}`, { opacity: 0, duration: 0.2 }, t);
+  tl.to(`#${p}-act-${to}`, { opacity: 1, duration: 0.2 }, t);
+  tl.to(`#${p}-aico-${from}`, { scale: 1, duration: 0.2, ease: "power3.out" }, t);
+  tl.fromTo(`#${p}-aico-${to}`, { scale: 1 }, { scale: 1.12, duration: 0.2, ease: "power3.out" }, t);
+  tl.to(fromLayer, { opacity: 0, x: -14, duration: 0.2, ease: "power3.out" }, t);
+  tl.fromTo(toLayer, { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.2, ease: "power3.out" }, t);
+};
+
+// initial states
+tl.set(["#pl-loc", "#pl-con", "#pl-cal", "#pd-prof"], { opacity: 0 }, 0);
+tl.set(["#pl-aico-Meetings", "#pd-aico-Calendar"], { scale: 1.12 }, 0);
+tl.set(["#pd-hero", "#pd-row0", "#pd-row1", "#pd-row2", "#pd-row3", "#pd-row4"], { opacity: 0 }, 0);
+tl.set(["#glow-l", "#glow-d"], { opacity: 0.55 }, 0);
+
+// ---- Launch: the app's own LaunchIntro, timed to the music
+tl.fromTo("#pl", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 0);
+tl.fromTo(["#pl-h1", "#pl-h2"], { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+tl.fromTo("#pl-logo", { scale: 1 }, { scale: 1.06, duration: 0.7, ease: "power3.out" }, 0.15);
+tl.fromTo("#pl-cap .n, #pl-cap .tg", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.12 }, 0.45);
+tl.fromTo("#pl-by", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.60); // beat-locked: 1.60s
+blurIn("#c1h", 0.55);
+blurIn("#c1s", 0.85);
+blurOut("#c1", 3.22);
+tl.to("#pl", { x: 0.0, duration: 0.6, ease: "power3.inOut" }, 3.18);
+tl.to("#pl-logo", { scale: 1.25, duration: 0.32, ease: "power3.in" }, 3.40);
+tl.to("#pl-intro", { opacity: 0, duration: 0.32, ease: "power2.in" }, 3.40);
+
+// ---- Tab tour: Meetings -> Locations -> Contacts -> Calendar (one bar each, taps on the beat)
+rows(["#pl-mi0", "#pl-mi1", "#pl-mi2", "#pl-mi3", "#pl-mi4", "#pl-mi5"], 3.62);
+captionAt("c2", 3.85, 5.62);
+tabSwitch("pl", "Meetings", "Locations", "#pl-meet", "#pl-loc", 5.80);
+rows(["#pl-li0", "#pl-li1", "#pl-li2", "#pl-li3", "#pl-li4", "#pl-li5"], 5.86);
+captionAt("c3", 5.92, 7.72);
+tabSwitch("pl", "Locations", "Contacts", "#pl-loc", "#pl-con", 7.91);
+rows(["#pl-ci0", "#pl-ci1", "#pl-ci2", "#pl-ci3", "#pl-ci4", "#pl-ci5"], 7.97);
+captionAt("c4", 8.03, 9.82);
+tabSwitch("pl", "Contacts", "Calendar", "#pl-con", "#pl-cal", 10.01);
+captionAt("c5", 10.12, 12.38);
+
+// ---- Calendar: dots land on half-beats, then a tap on the 18th opens that day
+tl.set(["#pl-dots3", "#pl-dots5", "#pl-dots10", "#pl-dots17", "#pl-dots18", "#pl-dots24", "#pl-dots26"], { opacity: 0 }, 0);
+// beat-grid: 10.28, 10.54, 10.80, 11.06, 11.32
+[["#pl-dots3, #pl-dots5", 10.28], ["#pl-dots10", 10.54], ["#pl-dots17", 10.80], ["#pl-dots18", 11.06], ["#pl-dots24, #pl-dots26", 11.32]]
+  .forEach(([sel, t]) => tl.fromTo(sel, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, t));
+tl.fromTo("#pl-rip18", { scale: 0.2, opacity: 0.9 }, { scale: 1.2, opacity: 0, duration: 0.45, ease: "power2.out" }, 11.60);
+tl.to("#pl-sel13", { opacity: 0, duration: 0.15 }, 11.62);
+tl.fromTo("#pl-sel18", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 11.62);
+tl.to("#pl-ag-empty", { opacity: 0, duration: 0.15 }, 11.64);
+tl.fromTo("#pl-ag-18", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 11.72);
+tl.to("#pl-wa", { opacity: 1, duration: 0.2 }, 11.72);
+
+// ---- Dark mode: Appearance card, then the whole frame flips (beat-locked 12.65)
+tl.fromTo("#apl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 12.30);
+tl.fromTo("#st-dark", { clipPath: "polygon(1560px 0px,1560px 0px,1560px 1920px,1160px 1920px)" },
+  { clipPath: "polygon(-20px 0px,1560px 0px,1560px 1920px,-420px 1920px)", duration: 0.75, ease: "power2.inOut" }, 12.65);
+captionAt("c6", 13.25, 15.0);
+tl.to("#apd", { opacity: 0, y: 20, duration: 0.3, ease: "power2.in" }, 14.95);
+
+// ---- Profile: tap the Profile tab (15.28), the Profile builds row by row
+tabSwitch("pd", "Calendar", "Profile", "#pd-cal", "#pd-prof", 15.28);
+tl.fromTo("#pd-hero", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 15.50);
+// beat-grid: rows at 15.81, 16.34, 16.86, 17.39, 17.91
+[15.81, 16.34, 16.86, 17.39, 17.91].forEach((t, i) =>
+  tl.fromTo("#pd-row" + i, { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, t));
+captionAt("c7", 15.55, 18.2);
+
+// ---- Audio-reactive: the brand glow behind the phone follows the bass on each beat
+tl.to("#glow-l",{opacity:0.97,scale:1.046,duration:0.12,ease:"power2.out"},1.6);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},1.720);
+tl.to("#glow-l",{opacity:0.96,scale:1.045,duration:0.12,ease:"power2.out"},2.12);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},2.240);
+tl.to("#glow-l",{opacity:0.95,scale:1.044,duration:0.12,ease:"power2.out"},2.65);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},2.770);
+tl.to("#glow-l",{opacity:0.88,scale:1.037,duration:0.12,ease:"power2.out"},3.18);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},3.300);
+tl.to("#glow-l",{opacity:0.94,scale:1.043,duration:0.12,ease:"power2.out"},3.7);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},3.820);
+tl.to("#glow-l",{opacity:0.95,scale:1.045,duration:0.12,ease:"power2.out"},4.23);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},4.350);
+tl.to("#glow-l",{opacity:0.96,scale:1.046,duration:0.12,ease:"power2.out"},4.75);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},4.870);
+tl.to("#glow-l",{opacity:0.93,scale:1.042,duration:0.12,ease:"power2.out"},5.28);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},5.400);
+tl.to("#glow-l",{opacity:0.95,scale:1.045,duration:0.12,ease:"power2.out"},5.8);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},5.920);
+tl.to("#glow-l",{opacity:0.91,scale:1.040,duration:0.12,ease:"power2.out"},6.34);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},6.460);
+tl.to("#glow-l",{opacity:0.98,scale:1.048,duration:0.12,ease:"power2.out"},6.86);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},6.980);
+tl.to("#glow-l",{opacity:0.96,scale:1.045,duration:0.12,ease:"power2.out"},7.38);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},7.500);
+tl.to("#glow-l",{opacity:0.97,scale:1.047,duration:0.12,ease:"power2.out"},7.91);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},8.030);
+tl.to("#glow-l",{opacity:0.93,scale:1.042,duration:0.12,ease:"power2.out"},8.44);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},8.560);
+tl.to("#glow-l",{opacity:0.96,scale:1.045,duration:0.12,ease:"power2.out"},8.96);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},9.080);
+tl.to("#glow-l",{opacity:0.91,scale:1.040,duration:0.12,ease:"power2.out"},9.5);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},9.620);
+tl.to("#glow-l",{opacity:0.94,scale:1.043,duration:0.12,ease:"power2.out"},10.01);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},10.130);
+tl.to("#glow-l",{opacity:0.98,scale:1.048,duration:0.12,ease:"power2.out"},10.54);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},10.660);
+tl.to("#glow-l",{opacity:0.96,scale:1.045,duration:0.12,ease:"power2.out"},11.06);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},11.180);
+tl.to("#glow-l",{opacity:0.94,scale:1.043,duration:0.12,ease:"power2.out"},11.6);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},11.720);
+tl.to("#glow-l",{opacity:0.90,scale:1.038,duration:0.12,ease:"power2.out"},12.12);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},12.240);
+tl.to("#glow-l",{opacity:0.92,scale:1.041,duration:0.12,ease:"power2.out"},12.65);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},12.770);
+tl.to("#glow-l",{opacity:0.93,scale:1.042,duration:0.12,ease:"power2.out"},13.18);
+tl.to("#glow-l",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},13.300);
+tl.to("#glow-d",{opacity:0.92,scale:1.041,duration:0.12,ease:"power2.out"},12.65);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},12.770);
+tl.to("#glow-d",{opacity:0.93,scale:1.042,duration:0.12,ease:"power2.out"},13.18);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},13.300);
+tl.to("#glow-d",{opacity:0.94,scale:1.043,duration:0.12,ease:"power2.out"},13.7);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},13.820);
+tl.to("#glow-d",{opacity:0.97,scale:1.047,duration:0.12,ease:"power2.out"},14.22);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},14.340);
+tl.to("#glow-d",{opacity:0.70,scale:1.016,duration:0.12,ease:"power2.out"},14.76);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},14.880);
+tl.to("#glow-d",{opacity:0.69,scale:1.016,duration:0.12,ease:"power2.out"},15.28);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},15.400);
+tl.to("#glow-d",{opacity:0.64,scale:1.010,duration:0.12,ease:"power2.out"},15.81);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},15.930);
+tl.to("#glow-d",{opacity:0.56,scale:1.001,duration:0.12,ease:"power2.out"},16.34);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},16.460);
+tl.to("#glow-d",{opacity:0.89,scale:1.038,duration:0.12,ease:"power2.out"},16.86);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},16.980);
+tl.to("#glow-d",{opacity:0.87,scale:1.035,duration:0.12,ease:"power2.out"},17.39);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},17.510);
+tl.to("#glow-d",{opacity:0.89,scale:1.038,duration:0.12,ease:"power2.out"},17.91);
+tl.to("#glow-d",{opacity:0.55,scale:1,duration:0.38,ease:"power2.inOut"},18.030);
+tl.set({}, {}, 18.44);
+window.__timelines["story"] = tl;
+</script>
+</template>

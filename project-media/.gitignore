@@ -1,0 +1,13 @@
+# HyperFrames caches and scratch output
+.hyperframes/
+node_modules/
+CLAUDE.md
+AGENTS.md
+work/shots/
+work/frames/
+work/patch*.py
+work/*.bak
+work/check*.txt
+__pycache__/
+.thumbnails/
+.waveform-cache/
