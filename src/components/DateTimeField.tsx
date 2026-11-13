@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
+import { makeStyles } from '../theme/ThemeProvider';
 
 interface Props {
   label: string;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function DateTimeField({ label, value, onChange, mode = 'datetime' }: Props) {
+  const styles = useStyles();
   const [showDate, setShowDate] = useState(false);
   const [showTime, setShowTime] = useState(false);
 
@@ -70,8 +72,8 @@ export default function DateTimeField({ label, value, onChange, mode = 'datetime
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { marginBottom: 14 },
-  label: { marginBottom: 6, color: '#6B7280' },
+  label: { marginBottom: 6, color: c.textMuted },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
+}));

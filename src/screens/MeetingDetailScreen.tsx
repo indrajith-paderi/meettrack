@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import {
   Appbar,
   Text,
@@ -27,6 +27,7 @@ import { shareTextGeneric, buildMeetingShareText } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
 import DateTimeField from '../components/DateTimeField';
 import { isSmallScreen, TIGHT_FONT_SCALE } from '../utils/responsive';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MeetingDetail'>;
 
@@ -37,6 +38,7 @@ const MODE_ICONS: Record<'online' | 'offline' | 'call', string> = {
 };
 
 export default function MeetingDetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { meetingId } = route.params;
   const [meeting, setMeeting] = useState<Meeting | null>(null);
@@ -265,15 +267,15 @@ export default function MeetingDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   body: { padding: 16, paddingBottom: 48 },
   headerRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  modeChip: { backgroundColor: '#EEF1FB' },
+  modeChip: { backgroundColor: c.chipBg },
   datetime: { fontWeight: '700', marginBottom: 4 },
-  meta: { color: '#6B7280', marginTop: 2 },
+  meta: { color: c.textMuted, marginTop: 2 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  tag: { backgroundColor: '#EEF1FB' },
+  tag: { backgroundColor: c.chipBg },
   actionRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
   actionRowStacked: { flexDirection: 'column' },
   actionBtn: { flex: 1 },
@@ -281,13 +283,13 @@ const styles = StyleSheet.create({
   divider: { marginVertical: 16 },
   sectionTitle: { marginBottom: 4 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  currentChainItem: { backgroundColor: '#EEF1FB', borderRadius: 8 },
-  noteCard: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 8 },
-  noteDate: { color: '#9AA3B5', marginBottom: 4 },
-  resolution: { marginTop: 4, color: '#00885A' },
-  followup: { marginTop: 4, color: '#9B59B6' },
-  modal: { backgroundColor: '#fff', margin: 20, borderRadius: 16, padding: 16 },
+  currentChainItem: { backgroundColor: c.chipBg, borderRadius: 8 },
+  noteCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, borderRadius: 12, padding: 12, marginBottom: 8 },
+  noteDate: { color: c.textFaint, marginBottom: 4 },
+  resolution: { marginTop: 4, color: c.success },
+  followup: { marginTop: 4, color: c.followUp },
+  modal: { backgroundColor: c.card, margin: 20, borderRadius: 16, padding: 16 },
   modalTitle: { marginBottom: 12 },
   modalField: { marginBottom: 12 },
   modalSave: { marginTop: 8 },
-});
+}));

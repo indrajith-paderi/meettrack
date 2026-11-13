@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, FlatList, ScrollView } from 'react-native';
+import { View, FlatList, ScrollView } from 'react-native';
 import { Appbar, List, FAB, Chip, Button } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import dayjs from 'dayjs';
@@ -11,6 +11,7 @@ import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/Skeleton';
 import ContactPickerField from '../components/ContactPickerField';
 import LocationPickerField from '../components/LocationPickerField';
+import { makeStyles } from '../theme/ThemeProvider';
 
 const MODE_ICONS: Record<'online' | 'offline' | 'call', string> = {
   online: 'video-outline',
@@ -27,6 +28,7 @@ const FILTERS: Array<{ label: string; value: MeetingStatus | 'all' }> = [
 ];
 
 export default function MeetingsListScreen({ navigation }: any) {
+  const styles = useStyles();
   const [filter, setFilter] = useState<MeetingStatus | 'all'>('all');
   const [filterContactId, setFilterContactId] = useState<string | null>(null);
   const [filterLocationId, setFilterLocationId] = useState<string | null>(null);
@@ -136,17 +138,17 @@ export default function MeetingsListScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   filterRow: { marginTop: 10, marginBottom: 4, maxHeight: 48 },
   filterContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { marginRight: 8 },
-  filterChipActive: { backgroundColor: '#2F5DE3' },
-  filterChipActiveText: { color: '#FFFFFF' },
-  filterChipInactive: { backgroundColor: '#FFFFFF' },
+  filterChipActive: { backgroundColor: c.primary },
+  filterChipActiveText: { color: c.onPrimary },
+  filterChipInactive: { backgroundColor: c.card },
   moreFilters: { paddingHorizontal: 16, paddingTop: 8 },
   clearFiltersBtn: { alignSelf: 'flex-start', marginTop: -4, marginBottom: 4 },
   list: { paddingBottom: 96, paddingTop: 8 },
-  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
-  fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: '#2F5DE3' },
-});
+  item: { backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
+  fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: c.primary },
+}));

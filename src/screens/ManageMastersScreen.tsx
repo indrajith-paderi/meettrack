@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, FlatList, Alert } from 'react-native';
+import { View, FlatList, Alert } from 'react-native';
 import { Appbar, List, IconButton, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -15,6 +15,7 @@ import {
 } from '../db/repositories/locationTypes';
 import { listDepartments, findOrCreateDepartment, renameDepartment, deleteDepartment } from '../db/repositories/departments';
 import { listPositions, findOrCreatePosition, renamePosition, deletePosition } from '../db/repositories/positions';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ManageMasters'>;
 
@@ -67,6 +68,7 @@ const ADAPTERS: Record<
 };
 
 export default function ManageMastersScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const { kind } = route.params;
   const adapter = ADAPTERS[kind];
   const [items, setItems] = useState<NamedRecord[]>([]);
@@ -177,22 +179,24 @@ export default function ManageMastersScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingTop: 12 },
   addInput: { flex: 1 },
   list: { paddingBottom: 48, paddingTop: 8 },
-  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 14, overflow: 'hidden' },
+  item: { backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, marginHorizontal: 12, marginVertical: 4, borderRadius: 14, overflow: 'hidden' },
   rowActions: { flexDirection: 'row' },
   editRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#fff',
+    backgroundColor: c.card,
+    borderWidth: 1,
+    borderColor: c.cardBorder,
     marginHorizontal: 12,
     marginVertical: 4,
     borderRadius: 14,
     paddingLeft: 12,
   },
   editInput: { flex: 1, backgroundColor: 'transparent' },
-});
+}));

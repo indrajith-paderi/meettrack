@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, Image, Alert } from 'react-native';
+import { View, Image, Alert } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Appbar, TextInput, Button, SegmentedButtons, Avatar, IconButton, Text } from 'react-native-paper';
@@ -15,12 +15,14 @@ import MasterPickerField from '../components/MasterPickerField';
 import LocationPickerField from '../components/LocationPickerField';
 import { moderateScale } from '../utils/responsive';
 import { isValidPhoneNumber } from '../utils/phone';
+import { makeStyles } from '../theme/ThemeProvider';
 
 const AVATAR_SIZE = moderateScale(76);
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ContactForm'>;
 
 export default function ContactFormScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { contactId } = route.params ?? {};
   const [name, setName] = useState('');
@@ -215,6 +217,7 @@ function PhoneRow({
   tag: string;
   onChangeTag: (v: string) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.phoneRow}>
       <TextInput
@@ -241,21 +244,21 @@ function PhoneRow({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   form: { padding: 16, paddingBottom: 48 },
   photoRow: { alignItems: 'center', marginBottom: 16 },
   photoWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   photo: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
-  photoBtn: { position: 'absolute', right: -10, bottom: -10, margin: 0, backgroundColor: '#fff' },
+  photoBtn: { position: 'absolute', right: -10, bottom: -10, margin: 0, backgroundColor: c.card },
   field: { marginBottom: 12 },
   row: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
   phoneRow: { marginBottom: 4 },
   phoneInput: { marginBottom: 6 },
-  phoneError: { color: '#DC3545', marginBottom: 12, marginTop: -4 },
+  phoneError: { color: c.error, marginBottom: 12, marginTop: -4 },
   segmented: { marginBottom: 10 },
-  sectionLabel: { marginTop: 8, marginBottom: 8, color: '#6B7280' },
+  sectionLabel: { marginTop: 8, marginBottom: 8, color: c.textMuted },
   locBtn: { alignSelf: 'flex-start', marginBottom: 8 },
   save: { marginTop: 24, borderRadius: 12 },
-});
+}));

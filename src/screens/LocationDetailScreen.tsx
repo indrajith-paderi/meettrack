@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, ScrollView, Linking } from 'react-native';
+import { View, ScrollView, Linking } from 'react-native';
 import { Appbar, Text, Divider, List, Button, Avatar } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,10 +13,12 @@ import { listMeetings } from '../db/repositories/meetings';
 import { listContacts } from '../db/repositories/contacts';
 import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LocationDetail'>;
 
 export default function LocationDetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { locationId } = route.params;
   const [location, setLocation] = useState<LocationItem | null>(null);
@@ -118,13 +120,13 @@ export default function LocationDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   body: { padding: 16, paddingBottom: 48 },
   type: { fontWeight: '700' },
-  meta: { color: '#6B7280', marginTop: 4 },
+  meta: { color: c.textMuted, marginTop: 4 },
   desc: { marginTop: 10 },
   mapRow: { marginTop: 10, paddingHorizontal: 0 },
   divider: { marginVertical: 16 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-});
+}));

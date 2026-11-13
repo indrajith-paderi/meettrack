@@ -3,7 +3,9 @@ import { Animated, Easing, StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
-import { APP_NAME } from '../constants/app';
+import { APP_NAME, DEVELOPER_NAME } from '../constants/app';
+import { darkTheme, lightTheme } from '../theme/theme';
+import { launchColorScheme } from '../theme/ThemeProvider';
 import Spinner from './Spinner';
 
 // Must stay identical to the expo-splash-screen config in app.json (image, imageWidth,
@@ -11,7 +13,9 @@ import Spinner from './Spinner';
 // hand-off is invisible and the animation looks like the splash itself coming to life.
 const LOGO = require('../../assets/splash-logo.png');
 const LOGO_SIZE = 200;
-const BACKGROUND = '#F7F8FC';
+// The native splash follows the phone's scheme at launch (not the in-app override), so the
+// intro does too. Its colours stay fixed for the few hundred ms it is on screen.
+const INTRO_COLORS = (launchColorScheme === 'dark' ? darkTheme : lightTheme).colors;
 
 /** Shortest time the intro stays up, so a fast start still gets a complete animation. */
 const MIN_VISIBLE_MS = 900;
@@ -76,6 +80,7 @@ export default function LaunchIntro() {
         <Text variant="bodyMedium" style={styles.tagline}>
           Contacts, locations and meetings, all on your device.
         </Text>
+        <Text style={styles.byline}>By {DEVELOPER_NAME}</Text>
       </Animated.View>
 
       <Animated.View style={[styles.spinner, { bottom: insets.bottom + 56, opacity: textOpacity }]}>
@@ -92,17 +97,18 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: BACKGROUND,
+    backgroundColor: INTRO_COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logo: { width: LOGO_SIZE, height: LOGO_SIZE },
   halo: { position: 'absolute' },
-  haloOuter: { width: 264, height: 264, borderRadius: 132, backgroundColor: '#EEF2FD' },
-  haloInner: { width: 200, height: 200, borderRadius: 100, backgroundColor: '#E1E8FC' },
+  haloOuter: { width: 264, height: 264, borderRadius: 132, backgroundColor: INTRO_COLORS.haloOuter },
+  haloInner: { width: 200, height: 200, borderRadius: 100, backgroundColor: INTRO_COLORS.haloInner },
   // Hung below the screen centre so the logo itself stays exactly where the system splash drew it.
   caption: { position: 'absolute', top: '50%', left: 32, right: 32, marginTop: 112, alignItems: 'center' },
-  name: { fontWeight: '700', color: '#1C1E26' },
-  tagline: { marginTop: 6, color: '#6B7280', textAlign: 'center' },
+  name: { fontWeight: '700', color: INTRO_COLORS.onBackground },
+  tagline: { marginTop: 6, color: INTRO_COLORS.textMuted, textAlign: 'center' },
+  byline: { marginTop: 10, fontSize: 10, letterSpacing: 0.6, color: INTRO_COLORS.textFaint, textAlign: 'center' },
   spinner: { position: 'absolute', alignSelf: 'center' },
 });

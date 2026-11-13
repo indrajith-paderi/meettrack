@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Text, TextInput, SegmentedButtons, IconButton, Button } from 'react-native-paper';
 import { ReminderUnit } from '../models/types';
 import { MAX_REMINDERS_PER_MEETING } from '../db/repositories/reminders';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export interface ReminderDraft {
   amount: string;
@@ -33,6 +34,7 @@ export function draftsToOffsets(reminders: ReminderDraft[]): number[] {
 }
 
 export default function ReminderEditor({ reminders, onChange }: Props) {
+  const styles = useStyles();
   const update = (index: number, patch: Partial<ReminderDraft>) => {
     const next = reminders.slice();
     next[index] = { ...next[index], ...patch };
@@ -89,11 +91,11 @@ export default function ReminderEditor({ reminders, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   amountInput: { width: 72 },
   unitButtons: { flex: 1 },
   removeBtn: { margin: 0 },
   addBtn: { alignSelf: 'flex-start', marginTop: -4 },
-  hint: { color: '#9AA3B5', marginBottom: 8 },
-});
+  hint: { color: c.textFaint, marginBottom: 8 },
+}));

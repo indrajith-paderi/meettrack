@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Text, Button, TextInput } from 'react-native-paper';
 import { spinnerIcon } from '../components/Spinner';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -9,11 +9,14 @@ import { RootStackParamList } from '../navigation/types';
 import { useApp } from '../context/AppContext';
 import { saveProfile } from '../db/repositories/profile';
 import { pickAndRestoreBackup } from '../services/backup';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 type Mode = 'choose' | 'create';
 
 export default function WelcomeScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { refreshProfile } = useApp();
   const [mode, setMode] = useState<Mode>('choose');
   const [name, setName] = useState('');
@@ -69,7 +72,7 @@ export default function WelcomeScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
-        <MaterialCommunityIcons name="calendar-check" size={72} color="#2F5DE3" />
+        <MaterialCommunityIcons name="calendar-check" size={72} color={colors.primary} />
         <Text variant="headlineMedium" style={styles.title}>
           MeetTrack
         </Text>
@@ -105,18 +108,18 @@ export default function WelcomeScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC', padding: 24, justifyContent: 'space-between' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background, padding: 24, justifyContent: 'space-between' },
   hero: { alignItems: 'center', marginTop: 96 },
   title: { marginTop: 16, fontWeight: '700' },
-  subtitle: { marginTop: 8, color: '#6B7280', textAlign: 'center' },
+  subtitle: { marginTop: 8, color: c.textMuted, textAlign: 'center' },
   actions: { marginBottom: 48 },
   btn: { marginBottom: 12, borderRadius: 12 },
   btnContent: { height: 48 },
-  hint: { color: '#9AA3B5', textAlign: 'center', marginTop: 4 },
-  error: { color: '#E64848', textAlign: 'center', marginTop: 4 },
+  hint: { color: c.textFaint, textAlign: 'center', marginTop: 4 },
+  error: { color: c.error, textAlign: 'center', marginTop: 4 },
   formScroll: { padding: 24, paddingTop: 72, flexGrow: 1 },
   formTitle: { fontWeight: '700' },
   field: { marginTop: 16 },
   backBtn: { marginTop: 4 },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Portal, Modal, List, Searchbar, Button } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { listDepartments, findOrCreateDepartment, getDepartment } from '../db/repositories/departments';
@@ -7,6 +7,7 @@ import { listPositions, findOrCreatePosition, getPosition } from '../db/reposito
 import { listLocationTypes, findOrCreateLocationType, getLocationType } from '../db/repositories/locationTypes';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 export type MasterKind = 'department' | 'position' | 'locationType';
 
@@ -56,6 +57,8 @@ interface Props {
 /** A dropdown-style field for the simple, name-only masters (Department, Position,
  * Location Type): search the existing list, or type a new name and add it on the fly. */
 export default function MasterPickerField({ kind, label, value, onChange }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const adapter = ADAPTERS[kind];
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
@@ -124,7 +127,7 @@ export default function MasterPickerField({ kind, label, value, onChange }: Prop
                   key={r.id}
                   title={r.name}
                   left={() => <List.Icon icon={adapter.icon} />}
-                  right={r.id === value ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
+                  right={r.id === value ? () => <List.Icon icon="check" color={colors.primary} /> : undefined}
                   onPress={() => {
                     onChange(r.id);
                     close();
@@ -139,10 +142,10 @@ export default function MasterPickerField({ kind, label, value, onChange }: Prop
   );
 }
 
-const styles = StyleSheet.create({
-  modal: { backgroundColor: '#fff', marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#DBDEE8', alignSelf: 'center', marginBottom: 12 },
-  search: { marginBottom: 8, elevation: 0, backgroundColor: '#F2F4FD' },
+const useStyles = makeStyles((c) => ({
+  modal: { backgroundColor: c.card, marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: c.outlineVariant, alignSelf: 'center', marginBottom: 12 },
+  search: { marginBottom: 8, elevation: 0, backgroundColor: c.subtleFill },
   addBtn: { marginBottom: 8, borderRadius: 12 },
   resultsScroll: { flexGrow: 0 },
-});
+}));

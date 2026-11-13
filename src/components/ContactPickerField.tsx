@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Portal, Modal, List, Searchbar, Avatar } from 'react-native-paper';
 import { Contact } from '../models/types';
 import { listContacts, getContact } from '../db/repositories/contacts';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 interface Props {
   label: string;
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function ContactPickerField({ label, contactId, onChange }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
@@ -55,7 +58,7 @@ export default function ContactPickerField({ label, contactId, onChange }: Props
                   titleNumberOfLines={1}
                   descriptionNumberOfLines={1}
                   left={() => <Avatar.Text size={36} label={(c.name || '?').charAt(0).toUpperCase()} style={styles.rowAvatar} />}
-                  right={c.id === contactId ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
+                  right={c.id === contactId ? () => <List.Icon icon="check" color={colors.primary} /> : undefined}
                   onPress={() => {
                     onChange(c.id);
                     setVisible(false);
@@ -70,10 +73,10 @@ export default function ContactPickerField({ label, contactId, onChange }: Props
   );
 }
 
-const styles = StyleSheet.create({
-  modal: { backgroundColor: '#fff', marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#DBDEE8', alignSelf: 'center', marginBottom: 12 },
-  search: { marginBottom: 8, elevation: 0, backgroundColor: '#F2F4FD' },
+const useStyles = makeStyles((c) => ({
+  modal: { backgroundColor: c.card, marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: c.outlineVariant, alignSelf: 'center', marginBottom: 12 },
+  search: { marginBottom: 8, elevation: 0, backgroundColor: c.subtleFill },
   resultsScroll: { flexGrow: 0 },
-  rowAvatar: { backgroundColor: '#2F5DE3', marginLeft: 4 },
-});
+  rowAvatar: { backgroundColor: c.primary, marginLeft: 4 },
+}));

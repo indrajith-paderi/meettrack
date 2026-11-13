@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import Spinner from './Spinner';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { authenticate, getAppLockEnabled, isAppLockAvailable } from '../services/appLock';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 type Status = 'checking' | 'locked' | 'unlocked';
 type Method = 'face' | 'fingerprint' | 'device';
@@ -24,6 +25,8 @@ async function detectMethod(): Promise<Method> {
 }
 
 export default function AppLockGate({ children }: { children: React.ReactNode }) {
+  const styles = useStyles();
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<Status>('checking');
   const [method, setMethod] = useState<Method>('device');
@@ -58,7 +61,7 @@ export default function AppLockGate({ children }: { children: React.ReactNode })
     <View style={[styles.container, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }]}>
       <View style={styles.hero}>
         <View style={styles.badge}>
-          <MaterialCommunityIcons name={icon} size={44} color="#2F5DE3" />
+          <MaterialCommunityIcons name={icon} size={44} color={colors.primary} />
         </View>
         <Text variant="headlineSmall" style={styles.title}>Welcome back</Text>
         <Text variant="bodyMedium" style={styles.subtitle}>
@@ -84,22 +87,22 @@ export default function AppLockGate({ children }: { children: React.ReactNode })
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC', paddingHorizontal: 32, justifyContent: 'space-between' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background, paddingHorizontal: 32, justifyContent: 'space-between' },
   hero: { alignItems: 'center', marginTop: 96 },
   badge: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: '#E1E8FC',
+    backgroundColor: c.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
   },
-  title: { fontWeight: '700', color: '#1C1E26', marginBottom: 8, textAlign: 'center' },
-  subtitle: { color: '#6B7280', textAlign: 'center' },
+  title: { fontWeight: '700', color: c.onSurface, marginBottom: 8, textAlign: 'center' },
+  subtitle: { color: c.textMuted, textAlign: 'center' },
   actions: { alignItems: 'center' },
   btn: { borderRadius: 12, alignSelf: 'stretch' },
   btnContent: { height: 48 },
-  hint: { color: '#9AA3B5', textAlign: 'center', marginTop: 12 },
-});
+  hint: { color: c.textFaint, textAlign: 'center', marginTop: 12 },
+}));

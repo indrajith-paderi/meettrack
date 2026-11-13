@@ -1,16 +1,18 @@
 import React from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, FlatList, Linking } from 'react-native';
+import { View, FlatList, Linking } from 'react-native';
 import { Appbar, List, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { OPEN_SOURCE_LICENSES } from '../data/licenses';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Licenses'>;
 
 export default function LicensesScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <AppHeader>
@@ -40,9 +42,9 @@ export default function LicensesScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
-  intro: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8, color: '#6B7280' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
+  intro: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8, color: c.textMuted },
   list: { paddingHorizontal: 12 },
-  row: { backgroundColor: '#fff', marginVertical: 4, borderRadius: 14, paddingRight: 4 },
-});
+  row: { backgroundColor: c.card, marginVertical: 4, borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder, paddingRight: 4 },
+}));

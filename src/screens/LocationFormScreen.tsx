@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, Alert } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Appbar, TextInput, Button, Text } from 'react-native-paper';
@@ -9,10 +9,12 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { createLocation, deleteLocation, getLocation, updateLocation } from '../db/repositories/locations';
 import MasterPickerField from '../components/MasterPickerField';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LocationForm'>;
 
 export default function LocationFormScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { locationId } = route.params ?? {};
   const [name, setName] = useState('');
@@ -124,13 +126,13 @@ export default function LocationFormScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   form: { padding: 16, paddingBottom: 48 },
   field: { marginBottom: 12 },
   row: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
-  sectionLabel: { marginTop: 8, marginBottom: 8, color: '#6B7280' },
+  sectionLabel: { marginTop: 8, marginBottom: 8, color: c.textMuted },
   locBtn: { alignSelf: 'flex-start', marginBottom: 8 },
   save: { marginTop: 24, borderRadius: 12 },
-});
+}));

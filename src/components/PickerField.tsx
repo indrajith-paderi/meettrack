@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Text, Avatar, IconButton } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 interface Props {
   label: string;
@@ -16,6 +17,8 @@ interface Props {
 /** A tappable field styled like a text input, used by contact/event pickers for a
  * more consistent, friendlier look than a plain outlined button. */
 export default function PickerField({ label, valueLabel, placeholder, icon, initial, onPress, onClear }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const hasValue = !!valueLabel;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}>
@@ -24,7 +27,7 @@ export default function PickerField({ label, valueLabel, placeholder, icon, init
           <Avatar.Text size={32} label={initial.charAt(0).toUpperCase()} style={styles.avatar} labelStyle={styles.avatarLabel} />
         ) : (
           <View style={styles.iconCircle}>
-            <MaterialCommunityIcons name={icon} size={18} color="#8A93A6" />
+            <MaterialCommunityIcons name={icon} size={18} color={colors.textFaint} />
           </View>
         )}
       </View>
@@ -35,41 +38,41 @@ export default function PickerField({ label, valueLabel, placeholder, icon, init
         </Text>
       </View>
       {hasValue && onClear ? (
-        <IconButton icon="close-circle" size={18} iconColor="#C6CAD6" onPress={onClear} style={styles.clearBtn} />
+        <IconButton icon="close-circle" size={18} iconColor={colors.outline} onPress={onClear} style={styles.clearBtn} />
       ) : (
-        <MaterialCommunityIcons name="chevron-right" size={22} color="#C6CAD6" />
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.outline} />
       )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#DBDEE8',
+    borderColor: c.inputOutline,
     borderRadius: 14,
     paddingVertical: 8,
     paddingHorizontal: 10,
     marginBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
   },
-  pressed: { backgroundColor: '#F5F6FB' },
+  pressed: { backgroundColor: c.subtleFill },
   leading: { marginRight: 10 },
   iconCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#EEF1FB',
+    backgroundColor: c.chipBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatar: { backgroundColor: '#2F5DE3' },
+  avatar: { backgroundColor: c.primary },
   avatarLabel: { fontSize: 14 },
   textCol: { flex: 1 },
-  label: { color: '#9AA3B5' },
-  value: { color: '#1C1E26', marginTop: 1 },
-  placeholder: { color: '#B7BCCA', marginTop: 1 },
+  label: { color: c.textFaint },
+  value: { color: c.onSurface, marginTop: 1 },
+  placeholder: { color: c.textFaint, marginTop: 1 },
   clearBtn: { margin: 0 },
-});
+}));

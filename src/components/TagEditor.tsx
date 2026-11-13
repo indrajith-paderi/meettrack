@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Chip, TextInput, IconButton } from 'react-native-paper';
+import { makeStyles } from '../theme/ThemeProvider';
 
 interface Props {
   tags: string[];
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function TagEditor({ tags, onChange }: Props) {
+  const styles = useStyles();
   const [draft, setDraft] = useState('');
 
   const add = () => {
@@ -47,9 +49,9 @@ export default function TagEditor({ tags, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   chip: { marginRight: 4, marginBottom: 4 },
-});
+}));

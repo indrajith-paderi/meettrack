@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, FlatList } from 'react-native';
+import { View, FlatList } from 'react-native';
 import { Appbar, Searchbar, List, Avatar, FAB, Chip } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,10 +12,12 @@ import { listLocations } from '../db/repositories/locations';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import EmptyState from '../components/EmptyState';
 import SkeletonList from '../components/Skeleton';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, never>;
 
 export default function ContactsListScreen({ navigation }: any) {
+  const styles = useStyles();
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
   // null until the first load finishes, so the skeleton shows instead of a false empty state.
@@ -105,13 +107,13 @@ export default function ContactsListScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
-  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: '#EEF1FB' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
+  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: c.chipBg },
   list: { paddingBottom: 96 },
-  item: { backgroundColor: '#fff', marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
-  avatar: { marginLeft: 4, backgroundColor: '#2F5DE3' },
+  item: { backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder, marginHorizontal: 12, marginVertical: 4, borderRadius: 14 },
+  avatar: { marginLeft: 4, backgroundColor: c.primary },
   tagWrap: { justifyContent: 'center' },
-  tagChip: { backgroundColor: '#EEF1FB' },
-  fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: '#2F5DE3' },
-});
+  tagChip: { backgroundColor: c.chipBg },
+  fab: { position: 'absolute', right: 20, bottom: 24, backgroundColor: c.primary },
+}));

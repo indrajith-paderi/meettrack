@@ -1,5 +1,6 @@
+import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, Alert } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { Appbar, TextInput, Button, Text, SegmentedButtons, Card } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,16 +17,25 @@ import LocationPickerField from '../components/LocationPickerField';
 import AttendeesEditor from '../components/AttendeesEditor';
 import ReminderEditor, { ReminderDraft, draftsToOffsets, offsetMinutesToDraft } from '../components/ReminderEditor';
 import AppHeader from '../components/AppHeader';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MeetingForm'>;
 
 export default function MeetingFormScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { meetingId, locationId: initialLocationId, contactId: initialContactId, parentMeetingId } = route.params ?? {};
+  const { meetingId, locationId: initialLocationId, contactId: initialContactId, parentMeetingId, date } = route.params ?? {};
   const [title, setTitle] = useState('');
   const [locationId, setLocationId] = useState<string | null>(initialLocationId ?? null);
   const [contactId, setContactId] = useState<string | null>(initialContactId ?? null);
-  const [datetime, setDatetime] = useState<string | null>(null);
+  // Opened from a calendar day: start on that day, at the next whole hour if it is today, else 10:00.
+  const [datetime, setDatetime] = useState<string | null>(() => {
+    if (!date || meetingId) return null;
+    const day = dayjs(date);
+    const now = dayjs();
+    const start = day.isSame(now, 'day') ? now.add(1, 'hour').startOf('hour') : day.hour(10).minute(0).second(0);
+    return start.toISOString();
+  });
   const [place, setPlace] = useState('');
   const [mode, setMode] = useState<MeetingMode>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
@@ -162,12 +172,12 @@ export default function MeetingFormScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   form: { padding: 16 },
-  card: { borderRadius: 16, marginBottom: 14 },
-  cardLabel: { color: '#6B7280', marginBottom: 12 },
+  card: { borderRadius: 16, marginBottom: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder },
+  cardLabel: { color: c.textMuted, marginBottom: 12 },
   field: { marginBottom: 12 },
   fieldLast: { marginBottom: 0 },
   save: { marginTop: 8, borderRadius: 14 },
-});
+}));

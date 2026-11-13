@@ -1,6 +1,6 @@
 import React from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Appbar, Text, Card } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -11,11 +11,13 @@ import {
   TERMS_SECTIONS,
   TERMS_UPDATED,
 } from '../data/legalContent';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LegalDoc'>;
 
 export default function LegalDocScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   const { kind } = route.params;
   const isPrivacy = kind === 'privacy';
   const title = isPrivacy ? 'Privacy Policy' : 'Terms & Conditions';
@@ -49,11 +51,11 @@ export default function LegalDocScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   body: { padding: 16 },
-  updated: { color: '#9AA3B5', marginBottom: 14 },
-  card: { borderRadius: 16, marginBottom: 12 },
+  updated: { color: c.textFaint, marginBottom: 14 },
+  card: { borderRadius: 16, marginBottom: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder },
   heading: { marginBottom: 8, fontWeight: '700' },
-  paragraph: { color: '#374151', lineHeight: 21 },
-});
+  paragraph: { color: c.textStrong, lineHeight: 21 },
+}));

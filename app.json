@@ -6,7 +6,7 @@
     "scheme": "meettrack",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.indrajith.meettrack"
@@ -86,7 +86,7 @@
           "backgroundColor": "#F7F8FC",
           "dark": {
             "image": "./assets/splash-logo.png",
-            "backgroundColor": "#F7F8FC"
+            "backgroundColor": "#101522"
           }
         }
       ]

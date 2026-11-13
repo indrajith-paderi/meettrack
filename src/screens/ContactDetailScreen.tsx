@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, ScrollView, Image, Linking } from 'react-native';
+import { View, ScrollView, Image, Linking } from 'react-native';
 import { Appbar, Avatar, Text, Chip, Card, List, Button, IconButton } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,10 +15,12 @@ import { getDepartment } from '../db/repositories/departments';
 import { getLocation } from '../db/repositories/locations';
 import { openWhatsAppChat } from '../services/share';
 import StatusBadge from '../components/StatusBadge';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ContactDetail'>;
 
 export default function ContactDetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { contactId } = route.params;
   const [contact, setContact] = useState<Contact | null>(null);
@@ -164,17 +166,17 @@ export default function ContactDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   body: { padding: 16 },
   header: { alignItems: 'center', marginBottom: 16 },
   avatarImg: { width: 72, height: 72, borderRadius: 36 },
   name: { marginTop: 10, fontWeight: '700' },
-  sub: { color: '#6B7280', marginTop: 2 },
-  syncedChip: { marginTop: 8, backgroundColor: '#D4F1EA' },
-  syncedChipText: { color: '#063A30' },
+  sub: { color: c.textMuted, marginTop: 2 },
+  syncedChip: { marginTop: 8, backgroundColor: c.successContainer },
+  syncedChipText: { color: c.onSuccessContainer },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10, justifyContent: 'center' },
-  tag: { backgroundColor: '#EEF1FB' },
-  card: { borderRadius: 16, marginBottom: 16, backgroundColor: '#FFFFFF' },
+  tag: { backgroundColor: c.chipBg },
+  card: { borderRadius: 16, marginBottom: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.cardBorder },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-});
+}));

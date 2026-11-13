@@ -61,14 +61,15 @@ const STATUS_LABELS: Record<MeetingStatus, string> = {
   followup: 'Follow-up',
 };
 
-/** Builds a WhatsApp-friendly rundown of just today's schedule: how many meetings, their
- * statuses, and the details of each one. Nothing from other days is included. */
-export function buildTodayScheduleShareText(meetings: Meeting[]): string {
+/** Builds a WhatsApp-friendly rundown of one day's schedule (today by default): how many
+ * meetings, their statuses, and the details of each one. Nothing from other days is included. */
+export function buildDayScheduleShareText(meetings: Meeting[], day: dayjs.Dayjs = dayjs()): string {
+  const isToday = day.isSame(dayjs(), 'day');
   const lines: string[] = [];
-  lines.push('*My schedule today*');
-  lines.push(dayjs().format('dddd, DD MMM YYYY'));
+  lines.push(isToday ? '*My schedule today*' : '*My schedule*');
+  lines.push(day.format('dddd, DD MMM YYYY'));
   lines.push('');
-  lines.push(`Meetings today: ${meetings.length}`);
+  lines.push(`Meetings${isToday ? ' today' : ''}: ${meetings.length}`);
 
   if (meetings.length) {
     const byStatus: Partial<Record<MeetingStatus, number>> = {};

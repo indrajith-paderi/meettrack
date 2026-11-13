@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import AppHeader from '../components/AppHeader';
-import { View, StyleSheet, FlatList, Linking } from 'react-native';
+import { View, FlatList, Linking } from 'react-native';
 import {
   Appbar,
   Searchbar,
@@ -19,6 +19,7 @@ import { createContact, getImportedPhoneContactIds, listContacts } from '../db/r
 import { syncImportedContacts } from '../services/phoneContactSync';
 import { isValidPhoneNumber } from '../utils/phone';
 import EmptyState from '../components/EmptyState';
+import { makeStyles } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ImportContacts'>;
 
@@ -33,6 +34,7 @@ interface PhoneContactRow {
 const FIELDS = [ContactField.GIVEN_NAME, ContactField.FAMILY_NAME, ContactField.PHONES, ContactField.EMAILS] as const;
 
 export default function ImportContactsScreen({ navigation }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -218,14 +220,14 @@ export default function ImportContactsScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F8FC' },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   settingsBtn: { marginTop: 8, borderRadius: 12 },
-  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: '#EEF1FB' },
-  hint: { marginHorizontal: 16, marginBottom: 8, color: '#9AA3B5' },
-  hintIcon: { color: '#2F5DE3', fontWeight: '700' },
+  search: { marginHorizontal: 16, marginVertical: 10, borderRadius: 16, backgroundColor: c.chipBg },
+  hint: { marginHorizontal: 16, marginBottom: 8, color: c.textFaint },
+  hintIcon: { color: c.primary, fontWeight: '700' },
   list: { paddingBottom: 96 },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   importBtn: { borderRadius: 12 },
-});
+}));

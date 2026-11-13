@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Chip } from 'react-native-paper';
 import { MeetingStatus } from '../models/types';
-import { statusColors } from '../theme/theme';
+import { statusColor, statusContainer } from '../theme/theme';
+import { useColors } from '../theme/ThemeProvider';
 import { TIGHT_FONT_SCALE } from '../utils/responsive';
 
 const LABELS: Record<MeetingStatus, string> = {
@@ -13,11 +14,12 @@ const LABELS: Record<MeetingStatus, string> = {
 };
 
 export default function StatusBadge({ status }: { status: MeetingStatus }) {
-  const color = statusColors[status];
+  const c = useColors();
+  const color = statusColor(c, status);
   return (
     <Chip
       compact
-      style={[styles.chip, { backgroundColor: `${color}1A` }]}
+      style={[styles.chip, { backgroundColor: statusContainer(c, status) }]}
       textStyle={{ color, fontWeight: '600', fontSize: 12 }}
       maxFontSizeMultiplier={TIGHT_FONT_SCALE}
     >

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, Easing, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Animated, Easing, StyleProp, View, ViewStyle } from 'react-native';
 import { Text } from 'react-native-paper';
 import Svg, { Circle } from 'react-native-svg';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
-const BRAND = '#2F5DE3';
 const ARC_DEGREES = 290;
 const SEGMENTS = 24;
 const TURN_MS = 900;
@@ -21,7 +21,9 @@ interface SpinnerProps {
  * and ends in a rounded head. Use this instead of ActivityIndicator so every loading state
  * looks the same.
  */
-export default function Spinner({ size = 28, color = BRAND, strokeWidth, style }: SpinnerProps) {
+export default function Spinner({ size = 28, color: colorProp, strokeWidth, style }: SpinnerProps) {
+  const colors = useColors();
+  const color = colorProp ?? colors.primary;
   const [spin] = useState(() => new Animated.Value(0));
   const [fade] = useState(() => new Animated.Value(0));
 
@@ -91,6 +93,7 @@ interface LoadingViewProps {
 
 /** Fills its parent and centres the spinner on a raised badge, for whole-screen or whole-pane loads. */
 export function LoadingView({ label, style }: LoadingViewProps) {
+  const styles = useStyles();
   return (
     <View style={[styles.fill, style]}>
       <View style={styles.badge}>
@@ -105,20 +108,22 @@ export function LoadingView({ label, style }: LoadingViewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, dark) => ({
   fill: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   badge: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
+    borderWidth: dark ? 1 : 0,
+    borderColor: c.cardBorder,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
-    shadowColor: '#1C2A5E',
+    shadowColor: '#000000',
     shadowOpacity: 0.12,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
-  label: { marginTop: 16, color: '#6B7280', textAlign: 'center' },
-});
+  label: { marginTop: 16, color: c.textMuted, textAlign: 'center' },
+}));

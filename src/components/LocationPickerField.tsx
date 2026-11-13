@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Portal, Modal, List, Searchbar } from 'react-native-paper';
 import { LocationItem } from '../models/types';
 import { listLocations, getLocation } from '../db/repositories/locations';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import PickerField from './PickerField';
 import EmptyState from './EmptyState';
+import { makeStyles, useColors } from '../theme/ThemeProvider';
 
 interface Props {
   label: string;
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function LocationPickerField({ label, locationId, onChange }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query);
@@ -55,7 +58,7 @@ export default function LocationPickerField({ label, locationId, onChange }: Pro
                   titleNumberOfLines={1}
                   descriptionNumberOfLines={1}
                   left={() => <List.Icon icon="map-marker-outline" />}
-                  right={l.id === locationId ? () => <List.Icon icon="check" color="#2F5DE3" /> : undefined}
+                  right={l.id === locationId ? () => <List.Icon icon="check" color={colors.primary} /> : undefined}
                   onPress={() => {
                     onChange(l.id);
                     setVisible(false);
@@ -70,9 +73,9 @@ export default function LocationPickerField({ label, locationId, onChange }: Pro
   );
 }
 
-const styles = StyleSheet.create({
-  modal: { backgroundColor: '#fff', marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#DBDEE8', alignSelf: 'center', marginBottom: 12 },
-  search: { marginBottom: 8, elevation: 0, backgroundColor: '#F2F4FD' },
+const useStyles = makeStyles((c) => ({
+  modal: { backgroundColor: c.card, marginHorizontal: 20, borderRadius: 20, padding: 16, maxHeight: '70%', overflow: 'hidden' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: c.outlineVariant, alignSelf: 'center', marginBottom: 12 },
+  search: { marginBottom: 8, elevation: 0, backgroundColor: c.subtleFill },
   resultsScroll: { flexGrow: 0 },
-});
+}));
